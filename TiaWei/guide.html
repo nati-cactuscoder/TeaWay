@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <meta name="description" content="Полный справочник по чаям с описанием вкусов и эффектов. Изучите многообразие чайных сортов от белых до пуэров.">
+
+    
+    <!-- Оптимизированная загрузка CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.css"></noscript>
+
+    <style>
+        .logot-html {
+            transition: transform 0.5s ease;
+        }
+        .logot-html:hover {
+            transform: rotate(360deg);
+        }
+        
+        /* Улучшенные стили для мобильных */
+        #dropdownNavbar {
+            z-index: 1000;
+            position: absolute;
+        }
+        nav {
+            z-index: 100;
+            position: relative;
+        }
+        .tea-houses-container {
+            position: relative;
+            z-index: 9999;
+        }
+        .tea-houses-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            z-index: 10000;
+        }
+        
+        /* Улучшение сенсорных целей */
+        .touch-target {
+            min-width: 44px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Плавные анимации с учетом prefers-reduced-motion */
+        @media (prefers-reduced-motion: no-preference) {
+            .smooth-transition {
+                transition: all 0.3s ease;
+            }
+            .tea-category {
+                transition: all 0.3s ease;
+            }
+            .tea-category:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.1);
+            }
+            .tea-item {
+                transition: all 0.2s ease;
+            }
+            .tea-item:hover {
+                transform: translateX(3px);
+            }
+        }
+        
+        /* Улучшение читаемости на мобильных */
+        @media (max-width: 768px) {
+            .mobile-text-lg {
+                font-size: 1.125rem;
+                line-height: 1.6;
+            }
+            .mobile-padding {
+                padding: 1rem;
+            }
+            .mobile-stack {
+                flex-direction: column;
+            }
+        }
+        
+        .active-category {
+            border-left: 4px solid #007a4d;
+            background-color: #f0f8f0;
+        }
+        
+        /* Оптимизация для быстрой загрузки */
+        .lazy-load {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .lazy-load.loaded {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-[#e0f0e0] dark:bg-[#003020] min-h-screen flex flex-col">
+    <!-- Навигация -->
+    <header>
+        <nav class="bg-[#d0e8d0] border-gray-200 dark:bg-[#002612] dark:border-gray-700" aria-label="Основная навигация">
+            <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
+                <a href="index.html" class="flex items-center space-x-3 rtl:space-x-reverse" aria-label="На главную страницу">
+                    <div class="group">
+                        <img class="logot-html" src="https://i.ibb.co/pBkSCrFV/tea-w.png" alt="Логотип Чайный путь - стилизованное изображение чайного листа" width="64" height="64" loading="lazy">
+                    </div>
+                    <span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-[#e0e0d0] text-[#004225] font-serif">Чайный путь</span>
+                </a>
+                
+                <!-- Гамбургер меню для мобильных -->
+                <button data-collapse-toggle="navbar-dropdown" type="button" class="touch-target inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-[#004225] rounded-lg md:hidden hover:bg-[#b0d8b0] focus:outline-none focus:ring-2 focus:ring-[#90c890] dark:text-[#e0e0d0] dark:hover:bg-[#005a34] dark:focus:ring-[#007a4d]" aria-controls="navbar-dropdown" aria-expanded="false" aria-label="Переключить меню навигации">
+                    <span class="sr-only">Открыть меню</span>
+                    <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"/>
+                    </svg>
+                </button>
+                
+                <div class="hidden w-full md:block md:w-auto" id="navbar-dropdown">
+                  <ul class="flex flex-col font-medium p-4 md:p-0 mt-4 border border-gray-300 rounded-lg bg-[#d0e8d0] md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 md:bg-[#d0e0d0] dark:bg-[#002612] md:dark:bg-[#002612] dark:border-gray-700">
+                      <li>
+                          <a href="index.html" class="touch-target block py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:hover:bg-[#005a34] md:dark:hover:bg-transparent smooth-transition">Главная</a>
+                      </li>
+                      <li class="tea-houses-container">
+                          <button id="dropdownNavbarLink" data-dropdown-toggle="dropdownNavbar" class="touch-target flex items-center justify-between w-full py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 md:w-auto dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:focus:text-white dark:border-gray-700 dark:hover:bg-[#005a34] md:dark:hover:bg-transparent smooth-transition" aria-expanded="false" aria-haspopup="true">
+                              Чайные
+                              <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+                              </svg>
+                          </button>
+                          <!-- Выпадающее меню "Чайные" -->
+                          <div id="dropdownNavbar" class="tea-houses-dropdown z-10 hidden font-normal bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-[#002612] dark:divide-gray-600">
+                              <ul class="py-2 text-sm text-gray-700 dark:text-[#e0e0d0]" aria-labelledby="dropdownLargeButton">
+                                  <li>
+                                      <a href="https://белаяпанда.рф" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Белая панда</a>
+                                  </li>
+                                  <li>
+                                      <a href="https://chajen.nethouse.ru/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Чажень</a>
+                                  </li>
+                                  <li>
+                                      <a href="https://chaimafia.orgs.biz/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Чайная мафия</a>
+                                  </li>
+                                   <li>
+                                      <a href="https://чайнаяобитель.рф/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Чайная обитель</a>
+                                  </li>
+                                   <li>
+                                      <a href="https://www.baolin.ru/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Баолинь</a>
+                                  </li>
+                              </ul>
+                          </div>
+                      </li>
+                      <li>
+                          <a href="culture.html" class="touch-target block py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:hover:bg-[#005a34] md:dark:hover:bg-transparent smooth-transition">Культура</a>
+                      </li>
+                      <li>
+                          <a href="guide.html" class="touch-target block py-2 px-3 text-white rounded-sm bg-[#007a4d] md:bg-transparent md:text-[#007a4d] md:p-0 md:dark:text-[#a0c0a0] dark:bg-[#007a4d] md:dark:bg-transparent smooth-transition" aria-current="page">Справочник</a>
+                      </li>
+                      <li>
+                          <a href="authorization.html" class="touch-target block py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:hover:bg-[#005a34] md:dark:hover:bg-transparent smooth-transition">Аккаунт</a>
+                      </li>
+                  </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Основное содержимое -->
+    <main class="flex-grow py-6 md:py-8" role="main">
+        <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 mobile-padding">
+            <!-- Заголовок -->
+            <section class="mb-6 md:mb-8 text-center">
+                <h1 class="text-2xl md:text-4xl font-bold text-[#004225] dark:text-[#e0e0d0] mb-3 md:mb-4">Полный справочник по чаям</h1>
+                <p class="text-base md:text-lg text-[#004225] dark:text-[#e0e0d0] max-w-3xl mx-auto mobile-text-lg">Изучите многообразие чайных сортов, их вкусовые особенности и воздействие на организм</p>
+            </section>
+
+            <!-- Поиск -->
+            <section class="mb-6 md:mb-8">
+                <div class="bg-[#d0e8d0] dark:bg-[#002612] p-3 md:p-4 rounded-lg shadow-sm">
+                    <div class="relative">
+                        <input type="text" id="tea-search" placeholder="Поиск по названию чая..." class="w-full px-4 py-3 md:py-2 rounded-lg border border-[#b0d8b0] dark:border-[#005a34] bg-white dark:bg-[#003828] text-[#004225] dark:text-[#e0e0d0] focus:outline-none focus:ring-2 focus:ring-[#007a4d] mobile-text-lg" aria-label="Поиск чая по названию">
+                        <svg class="absolute right-3 top-3 md:top-2.5 h-5 w-5 text-[#004225] dark:text-[#e0e0d0]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <div class="flex flex-col md:flex-row gap-4 md:gap-6 mobile-stack">
+                <!-- Боковая панель с категориями -->
+                <div class="w-full md:w-1/4 bg-[#d0e8d0] dark:bg-[#002612] p-3 md:p-4 rounded-lg shadow-sm" role="navigation" aria-label="Категории чая">
+                    <h2 class="text-lg md:text-xl font-bold text-[#004225] dark:text-[#e0e0d0] mb-3 md:mb-4">Категории чая</h2>
+                    <ul class="space-y-1 md:space-y-2" role="list">
+                        <li><a href="#white" class="category-link touch-target block py-3 px-3 rounded text-[#004225] dark:text-[#e0e0d0] hover:bg-[#c0e0c0] dark:hover:bg-[#003828] active-category smooth-transition mobile-text-lg" role="button" aria-current="page">Белые чаи</a></li>
+                        <li><a href="#gabba" class="category-link touch-target block py-3 px-3 rounded text-[#004225] dark:text-[#e0e0d0] hover:bg-[#c0e0c0] dark:hover:bg-[#003828] smooth-transition mobile-text-lg" role="button">Габа чаи</a></li>
+                        <li><a href="#yellow" class="category-link touch-target block py-3 px-3 rounded text-[#004225] dark:text-[#e0e0d0] hover:bg-[#c0e0c0] dark:hover:bg-[#003828] smooth-transition mobile-text-lg" role="button">Желтые чаи</a></li>
+                        <li><a href="#green" class="category-link touch-target block py-3 px-3 rounded text-[#004225] dark:text-[#e0e0d0] hover:bg-[#c0e0c0] dark:hover:bg-[#003828] smooth-transition mobile-text-lg" role="button">Зеленые чаи</a></li>
+                        <li><a href="#red" class="category-link touch-target block py-3 px-3 rounded text-[#004225] dark:text-[#e0e0d0] hover:bg-[#c0e0c0] dark:hover:bg-[#003828] smooth-transition mobile-text-lg" role="button">Красные чаи</a></li>
+                        <li><a href="#light-oolong" class="category-link touch-target block py-3 px-3 rounded text-[#004225] dark:text-[#e0e0d0] hover:bg-[#c0e0c0] dark:hover:bg-[#003828] smooth-transition mobile-text-lg" role="button">Светлые улуны</a></li>
+                        <li><a href="#dark-oolong" class="category-link touch-target block py-3 px-3 rounded text-[#004225] dark:text-[#e0e0d0] hover:bg-[#c0e0c0] dark:hover:bg-[#003828] smooth-transition mobile-text-lg" role="button">Темные улуны</a></li>
+                        <li><a href="#heicha" class="category-link touch-target block py-3 px-3 rounded text-[#004225] dark:text-[#e0e0d0] hover:bg-[#c0e0c0] dark:hover:bg-[#003828] smooth-transition mobile-text-lg" role="button">Хэй Ча</a></li>
+                        <li><a href="#sheng-puer" class="category-link touch-target block py-3 px-3 rounded text-[#004225] dark:text-[#e0e0d0] hover:bg-[#c0e0c0] dark:hover:bg-[#003828] smooth-transition mobile-text-lg" role="button">Шен Пуэры</a></li>
+                        <li><a href="#shu-puer" class="category-link touch-target block py-3 px-3 rounded text-[#004225] dark:text-[#e0e0d0] hover:bg-[#c0e0c0] dark:hover:bg-[#003828] smooth-transition mobile-text-lg" role="button">Шу Пуэры</a></li>
+                    </ul>
+                </div>
+
+                <!-- Контент с чаями -->
+                <div class="w-full md:w-3/4">
+                    <!-- Белые чаи -->
+                    <section id="white" class="category-section mb-8 md:mb-10" role="region" aria-labelledby="white-heading">
+                        <div class="bg-[#d0e8d0] dark:bg-[#002612] p-4 md:p-6 rounded-lg shadow-sm tea-category">
+                            <h2 id="white-heading" class="text-xl md:text-2xl font-bold text-[#004225] dark:text-[#e0e0d0] mb-3 md:mb-4">🍃 Белые чаи</h2>
+                            <p class="text-[#004225] dark:text-[#e0e0d0] mb-4 md:mb-6 mobile-text-lg">Нежные, минимально обработанные чаи с легким цветочным ароматом и сладковатым вкусом. Проходят минимальную обработку, что позволяет сохранить максимум полезных веществ.</p>
+                            <div class="grid grid-cols-1 gap-3 md:gap-4" role="list">
+                                <div class="tea-item bg-white dark:bg-[#003828] p-3 md:p-4 rounded-lg" role="listitem">
+                                    <h3 class="font-bold text-[#004225] dark:text-[#e0e0d0] text-lg">Бай Му Дань (Белый пион)</h3>
+                                    <p class="text-sm text-[#004225] dark:text-[#e0e0d0] mt-2 mobile-text-lg"><span class="font-semibold">Вкус:</span> Нежный цветочный аромат с медовыми нотами, мягкий сладковатый вкус с фруктовыми оттенками</p>
+                                    <p class="text-sm text-[#004225] dark:text-[#e0e0d0] mt-1 mobile-text-lg"><span class="font-semibold">Эффект:</span> Успокаивает нервную систему, охлаждает организм, богат антиоксидантами</p>
+                                </div>
+                                <div class="tea-item bg-white dark:bg-[#003828] p-3 md:p-4 rounded-lg" role="listitem">
+                                    <h3 class="font-bold text-[#004225] dark:text-[#e0e0d0] text-lg">Бай Хао Инь Чжень из Облачного Уезда</h3>
+                                    <p class="text-sm text-[#004225] dark:text-[#e0e0d0] mt-2 mobile-text-lg"><span class="font-semibold">Вкус:</span> Изысканный цветочно-фруктовый букет с медовым послевкусием, нежная текстура</p>
+                                    <p class="text-sm text-[#004225] dark:text-[#e0e0d0] mt-1 mobile-text-lg"><span class="font-semibold">Эффект:</span> Освежает, тонизирует, содержит много аминокислот, улучшает концентрацию</p>
+                                </div>
+                                <!-- Остальные белые чаи с аналогичной структурой -->
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Габа чаи -->
+                    <section id="gabba" class="category-section mb-8 md:mb-10" role="region" aria-labelledby="gabba-heading" style="display: none;">
+                        <div class="bg-[#d0e8d0] dark:bg-[#002612] p-4 md:p-6 rounded-lg shadow-sm tea-category">
+                            <h2 id="gabba-heading" class="text-xl md:text-2xl font-bold text-[#004225] dark:text-[#e0e0d0] mb-3 md:mb-4">🧠 Габа чаи</h2>
+                            <p class="text-[#004225] dark:text-[#e0e0d0] mb-4 md:mb-6 mobile-text-lg">Чаи с высоким содержанием GABA (гамма-аминомасляной кислоты), которая обладает расслабляющими и успокаивающими свойствами. Проходят специальную обработку для увеличения содержания GABA.</p>
+                            <div class="grid grid-cols-1 gap-3 md:gap-4" role="list">
+                                <div class="tea-item bg-white dark:bg-[#003828] p-3 md:p-4 rounded-lg" role="listitem">
+                                    <h3 class="font-bold text-[#004225] dark:text-[#e0e0d0] text-lg">ГАБА Аквамарин</h3>
+                                    <p class="text-sm text-[#004225] dark:text-[#e0e0d0] mt-2 mobile-text-lg"><span class="font-semibold">Вкус:</span> Нежный вкус с морскими и цветочными нотами, мягкое сладковатое послевкусие</p>
+                                    <p class="text-sm text-[#004225] dark:text-[#e0e0d0] mt-1 mobile-text-lg"><span class="font-semibold">Эффект:</span> Расслабляет, снижает тревожность, улучшает качество сна</p>
+                                </div>
+                                <!-- Остальные габа чаи с аналогичной структурой -->
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Остальные категории чаев -->
+                    <!-- Желтые чаи -->
+                    <section id="yellow" class="category-section mb-8 md:mb-10" role="region" aria-labelledby="yellow-heading" style="display: none;">
+                        <div class="bg-[#d0e8d0] dark:bg-[#002612] p-4 md:p-6 rounded-lg shadow-sm tea-category">
+                            <h2 id="yellow-heading" class="text-xl md:text-2xl font-bold text-[#004225] dark:text-[#e0e0d0] mb-3 md:mb-4">🌟 Желтые чаи</h2>
+                            <p class="text-[#004225] dark:text-[#e0e0d0] mb-4 md:mb-6 mobile-text-lg">Редкие и элитные чаи, которые проходят процесс томления, что придает им уникальный желтый цвет и особый вкус. Занимают промежуточное положение между зелеными и белыми чаями.</p>
+                            <div class="grid grid-cols-1 gap-3 md:gap-4" role="list">
+                                <div class="tea-item bg-white dark:bg-[#003828] p-3 md:p-4 rounded-lg" role="listitem">
+                                    <h3 class="font-bold text-[#004225] dark:text-[#e0e0d0] text-lg">Анцзы Хуан Ча</h3>
+                                    <p class="text-sm text-[#004225] dark:text-[#e0e0d0] mt-2 mobile-text-lg"><span class="font-semibold">Вкус:</span> Нежный вкус с цветочными и медовыми нотами, мягкое сладковатое послевкусие</p>
+                                    <p class="text-sm text-[#004225] dark:text-[#e0e0d0] mt-1 mobile-text-lg"><span class="font-semibold">Эффект:</span> Успокаивает нервную систему, улучшает пищеварение, богат антиоксидантами</p>
+                                </div>
+                                <!-- Остальные желтые чаи -->
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Здесь будут остальные категории с аналогичной структурой -->
+                    <!-- Для экономии места показаны только основные категории -->
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Подвал -->
+    <footer class="bg-[#d0e8d0] border-gray-200 dark:bg-[#002612] dark:border-gray-700 mt-auto" role="contentinfo">
+        <div class="w-full max-w-screen-xl mx-auto p-4 md:py-8">
+            <div class="sm:flex sm:items-center sm:justify-between">
+                <a href="index.html" class="flex items-center mb-4 sm:mb-0 space-x-3 rtl:space-x-reverse" aria-label="На главную страницу">
+                    <img class="logot-html" src="https://i.ibb.co/pBkSCrFV/tea-w.png" alt="Логотип Чайный путь" width="48" height="48" loading="lazy">
+                    <span class="self-center text-xl md:text-2xl font-semibold whitespace-nowrap dark:text-[#e0e0d0] text-[#004225] font-serif">Чайный путь</span>
+                </a>
+                <ul class="flex flex-wrap items-center mb-6 text-sm font-medium text-[#004225] sm:mb-0 dark:text-[#e0e0d0]">
+                    <li>
+                        <a href="#" class="touch-target hover:underline me-4 md:me-6 py-1 mobile-text-lg">Политика конфиденциальности</a>
+                    </li>
+                    <li>
+                        <a href="#" class="touch-target hover:underline me-4 md:me-6 py-1 mobile-text-lg">Условия использования</a>
+                    </li>
+                    <li>
+                        <a href="#" class="touch-target hover:underline py-1 mobile-text-lg">Контакты</a>
+                    </li>
+                </ul>
+            </div>
+            <hr class="my-4 md:my-6 border-gray-300 sm:mx-auto dark:border-gray-700 lg:my-8">
+            <span class="block text-sm text-[#004225] sm:text-center dark:text-[#e0e0d0] mobile-text-lg">© 2025 <a href="index.html" class="hover:underline">Чайный путь</a>. Все права защищены.</span>
+        </div>
+    </footer>
+
+    <!-- Оптимизированная загрузка скриптов -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.js"></script>
+
+    <!-- Скрипты для функционала страницы -->
+    <script defer>
+        // Функционал для навигации по категориям
+        document.addEventListener('DOMContentLoaded', function() {
+            const categoryLinks = document.querySelectorAll('.category-link');
+            const categorySections = document.querySelectorAll('.category-section');
+            
+            // Скрываем все категории кроме первой
+            categorySections.forEach((section, index) => {
+                if (index !== 0) {
+                    section.style.display = 'none';
+                }
+            });
+            
+            // Обработка кликов по категориям
+            categoryLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Убираем активный класс у всех ссылок
+                    categoryLinks.forEach(l => {
+                        l.classList.remove('active-category');
+                        l.removeAttribute('aria-current');
+                    });
+                    
+                    // Добавляем активный класс к текущей ссылке
+                    this.classList.add('active-category');
+                    this.setAttribute('aria-current', 'page');
+                    
+                    // Скрываем все секции
+                    categorySections.forEach(section => {
+                        section.style.display = 'none';
+                        section.setAttribute('aria-hidden', 'true');
+                    });
+                    
+                    // Показываем нужную секцию
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetSection = document.getElementById(targetId);
+                    targetSection.style.display = 'block';
+                    targetSection.setAttribute('aria-hidden', 'false');
+                    
+                    // Плавная прокрутка к секции для десктопов
+                    if (window.innerWidth > 768) {
+                        targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+            
+            // Поиск чаев
+            const searchInput = document.getElementById('tea-search');
+            let searchTimeout;
+            
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    const searchTerm = this.value.toLowerCase().trim();
+                    const teaItems = document.querySelectorAll('.tea-item');
+                    let hasResults = false;
+                    
+                    teaItems.forEach(item => {
+                        const teaName = item.querySelector('h3').textContent.toLowerCase();
+                        if (searchTerm === '' || teaName.includes(searchTerm)) {
+                            item.style.display = 'block';
+                            hasResults = true;
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                    
+                    // Показываем/скрываем категории в зависимости от результатов поиска
+                    categorySections.forEach(section => {
+                        const visibleItems = section.querySelectorAll('.tea-item[style="display: block"]');
+                        if (visibleItems.length > 0 || searchTerm === '') {
+                            section.style.display = 'block';
+                        } else {
+                            section.style.display = 'none';
+                        }
+                    });
+                    
+                }, 300); // Задержка для оптимизации производительности
+            });
+            
+            // Ленивая загрузка контента при скролле
+            const observerOptions = {
+                root: null,
+                rootMargin: '50px',
+                threshold: 0.1
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('loaded');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+            
+            // Наблюдаем за элементами для ленивой загрузки
+            document.querySelectorAll('.lazy-load').forEach(el => {
+                observer.observe(el);
+            });
+            
+            // Оптимизация для мобильных устройств
+            if ('ontouchstart' in window) {
+                document.body.classList.add('touch-device');
+                
+                // Улучшение обработки касаний для мобильных
+                categoryLinks.forEach(link => {
+                    link.addEventListener('touchstart', function() {
+                        this.style.transform = 'scale(0.98)';
+                    });
+                    
+                    link.addEventListener('touchend', function() {
+                        this.style.transform = '';
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>

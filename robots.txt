@@ -1,0 +1,24 @@
+# Файл robots.txt для сайта "Чайный путь"
+# Файл robots.txt для сайта "Чайный путь"
+# Created: 2025
+# Last modified: 2025
+
+User-agent: *
+Allow: /
+
+# Запрещаем доступ к служебным папкам
+Disallow: /admin/
+Disallow: /private/
+Disallow: /tmp/
+Disallow: /backup/
+
+# Запрещаем доступ к файлам с чувствительной информацией
+Disallow: /config/
+Disallow: /includes/
+Disallow: /logs/
+
+# Указываем расположение sitemap (ОТНОСИТЕЛЬНЫЙ ПУТЬ - будет работать везде)
+Sitemap: /sitemap.xml
+
+# Рекомендуемая задержка для краулеров
+Crawl-delay: 2

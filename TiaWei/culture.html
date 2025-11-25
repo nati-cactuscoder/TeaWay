@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <meta name="description" content="Чайный путь - погрузитесь в чайные традиции разных стран. Китайская, японская, английская и другие чайные культуры.">
+
+    
+    <!-- Оптимизированная загрузка CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.css"></noscript>
+
+    <style>
+        .logot-html {
+            transition: transform 0.5s ease;
+        }
+        .logot-html:hover {
+            transform: rotate(360deg);
+        }
+        
+        /* Улучшенные стили для мобильных */
+        #dropdownNavbar {
+            z-index: 1000;
+            position: absolute;
+        }
+        nav {
+            z-index: 100;
+            position: relative;
+        }
+        .tea-houses-container {
+            position: relative;
+            z-index: 9999;
+        }
+        .tea-houses-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            z-index: 10000;
+        }
+        
+        /* Анимации с учетом prefers-reduced-motion */
+        @media (prefers-reduced-motion: no-preference) {
+            .culture-image {
+                transition: transform 0.3s ease;
+            }
+            .culture-image:hover {
+                transform: scale(1.03);
+            }
+            .smooth-transition {
+                transition: all 0.3s ease;
+            }
+        }
+        
+        /* Улучшение сенсорных целей */
+        .touch-target {
+            min-width: 44px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Улучшение читаемости на мобильных */
+        @media (max-width: 768px) {
+            .mobile-text-lg {
+                font-size: 1.125rem;
+                line-height: 1.6;
+            }
+            .mobile-padding {
+                padding: 1rem;
+            }
+            .mobile-section-padding {
+                padding-top: 2rem;
+                padding-bottom: 2rem;
+            }
+        }
+        
+        /* Контраст для доступности */
+        .text-high-contrast {
+            color: #004225;
+        }
+        .dark .text-high-contrast {
+            color: #e0e0d0;
+        }
+    </style>
+</head>
+<body class="bg-[#e0f0e0] dark:bg-[#003020] min-h-screen flex flex-col">
+    <!-- Навигация -->
+    <header>
+        <nav class="bg-[#d0e8d0] border-gray-200 dark:bg-[#002612] dark:border-gray-700" aria-label="Основная навигация">
+            <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
+                <a href="index.html" class="flex items-center space-x-3 rtl:space-x-reverse" aria-label="На главную страницу">
+                    <div class="group">
+                        <img class="logot-html" src="https://i.ibb.co/pBkSCrFV/tea-w.png" alt="Логотип Чайный путь - стилизованное изображение чайного листа" width="64" height="64" loading="lazy">
+                    </div>
+                    <span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-[#e0e0d0] text-[#004225] font-serif">Чайный путь</span>
+                </a>
+                
+                <!-- Гамбургер меню для мобильных -->
+                <button data-collapse-toggle="navbar-dropdown" type="button" class="touch-target inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-[#004225] rounded-lg md:hidden hover:bg-[#b0d8b0] focus:outline-none focus:ring-2 focus:ring-[#90c890] dark:text-[#e0e0d0] dark:hover:bg-[#005a34] dark:focus:ring-[#007a4d]" aria-controls="navbar-dropdown" aria-expanded="false" aria-label="Переключить меню навигации">
+                    <span class="sr-only">Открыть меню</span>
+                    <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"/>
+                    </svg>
+                </button>
+                
+                <div class="hidden w-full md:block md:w-auto" id="navbar-dropdown">
+                  <ul class="flex flex-col font-medium p-4 md:p-0 mt-4 border border-gray-300 rounded-lg bg-[#d0e8d0] md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 md:bg-[#d0e0d0] dark:bg-[#002612] md:dark:bg-[#002612] dark:border-gray-700">
+                      <li>
+                          <a href="index.html" class="touch-target block py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:hover:bg-[#005a34] md:dark:hover:bg-transparent smooth-transition">Главная</a>
+                      </li>
+                      <li class="tea-houses-container">
+                          <button id="dropdownNavbarLink" data-dropdown-toggle="dropdownNavbar" class="touch-target flex items-center justify-between w-full py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 md:w-auto dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:focus:text-white dark:border-gray-700 dark:hover:bg-[#005a34] md:dark:hover:bg-transparent" aria-expanded="false" aria-haspopup="true">
+                              Чайные
+                              <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+                              </svg>
+                          </button>
+                          <!-- Выпадающее меню "Чайные" -->
+                          <div id="dropdownNavbar" class="tea-houses-dropdown z-10 hidden font-normal bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-[#002612] dark:divide-gray-600">
+                              <ul class="py-2 text-sm text-gray-700 dark:text-[#e0e0d0]" aria-labelledby="dropdownLargeButton">
+                                  <li>
+                                      <a href="https://белаяпанда.рф" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Белая панда</a>
+                                  </li>
+                                  <li>
+                                      <a href="https://chajen.nethouse.ru/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Чажень</a>
+                                  </li>
+                                  <li>
+                                      <a href="https://chaimafia.orgs.biz/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Чайная мафия</a>
+                                  </li>
+                                   <li>
+                                      <a href="https://чайнаяобитель.рф/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Чайная обитель</a>
+                                  </li>
+                                   <li>
+                                      <a href="https://www.baolin.ru/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Баолинь</a>
+                                  </li>
+                              </ul>
+                          </div>
+                      </li>
+                      <li>
+                          <a href="culture.html" class="touch-target block py-2 px-3 text-white rounded-sm bg-[#007a4d] md:bg-transparent md:text-[#007a4d] md:p-0 md:dark:text-[#a0c0a0] dark:bg-[#007a4d] md:dark:bg-transparent smooth-transition" aria-current="page">Культура</a>
+                      </li>
+                      <li>
+                          <a href="guide.html" class="touch-target block py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:hover:bg-[#005a34] md:dark:hover:bg-transparent smooth-transition">Справочник</a>
+                      </li>
+                      <li>
+                          <a href="authorization.html" class="touch-target block py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:hover:bg-[#005a34] md:dark:hover:bg-transparent smooth-transition">Аккаунт</a>
+                      </li>
+                  </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+
+    <!-- Основное содержимое -->
+    <main class="flex-grow py-8 md:py-12" role="main">
+        <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 mobile-padding">
+            <!-- Заголовок -->
+            <section class="mb-8 md:mb-12 text-center mobile-section-padding">
+                <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-[#004225] dark:text-[#e0e0d0] mb-4">Чайные культуры мира</h1>
+                <p class="text-lg md:text-xl text-[#004225] dark:text-[#e0e0d0] max-w-3xl mx-auto mobile-text-lg">Откройте для себя разнообразие чайных традиций и церемоний разных стран</p>
+            </section>
+
+            <!-- Китайская чайная культура -->
+            <section class="mb-8 md:mb-12 mobile-section-padding" aria-labelledby="china-heading">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 items-center">
+                    <div class="order-2 lg:order-1">
+                        <h2 id="china-heading" class="text-2xl md:text-3xl font-bold text-high-contrast mb-4 md:mb-6">Китай — родина чая</h2>
+                        <div class="space-y-3 md:space-y-4 text-high-contrast">
+                            <p class="mobile-text-lg">Китай — не только родина чая, но и источник многовековых традиций его приготовления и употребления. Чайная культура Китая насчитывает более 5000 лет.</p>
+                            <p class="mobile-text-lg">Ключевые элементы китайской чайной традиции:</p>
+                            <ul class="list-disc list-inside space-y-2 mobile-text-lg">
+                                <li><span class="font-medium">Гунфу-ча</span> — искусство приготовления чая, требующее мастерства и специальной посуды</li>
+                                <li>Использование исинских глинчанных чайников, которые со временем пропитываются ароматом чая</li>
+                                <li>Разнообразие чайных сортов: зеленые, белые, желтые, улуны, красные (черные), пуэры</li>
+                                <li>Философское отношение к чаепитию как к медитации и способу достижения гармонии</li>
+                            </ul>
+                            <p class="mobile-text-lg">В разных регионах Китая существуют свои традиции: от простого бытового чаепития до сложных церемоний с многократным завариванием одних и тех же листьев.</p>
+                        </div>
+                    </div>
+                    <div class="order-1 lg:order-2">
+                        <img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="Китайская чайная церемония с традиционной посудой и чайными принадлежностями" 
+                             class="culture-image w-full rounded-lg shadow-lg"
+                             loading="lazy"
+                             width="800"
+                             height="600">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Японская чайная культура -->
+            <section class="mb-8 md:mb-12 mobile-section-padding" aria-labelledby="japan-heading">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 items-center">
+                    <div>
+                        <img src="https://images.unsplash.com/photo-1515823064-d6e0c04616a7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="Японская чайная церемония с бамбуковым венчиком и чашей матча" 
+                             class="culture-image w-full rounded-lg shadow-lg"
+                             loading="lazy"
+                             width="800"
+                             height="600">
+                    </div>
+                    <div>
+                        <h2 id="japan-heading" class="text-2xl md:text-3xl font-bold text-high-contrast mb-4 md:mb-6">Япония — путь чая</h2>
+                        <div class="space-y-3 md:space-y-4 text-high-contrast">
+                            <p class="mobile-text-lg">Японская чайная культура сформировалась под влиянием дзен-буддизма и отличается глубокой философией и ритуальностью.</p>
+                            <p class="mobile-text-lg">Основные аспекты японского чаепития:</p>
+                            <ul class="list-disc list-inside space-y-2 mobile-text-lg">
+                                <li><span class="font-medium">Тяною</span> — классическая чайная церемония, превращающая приготовление чая в искусство</li>
+                                <li>Использование порошкового чая матча, взбиваемого бамбуковым венчиком</li>
+                                <li>Четыре принципа чайной церемонии: гармония (ва), почтительность (кэй), чистота (сэй) и покой (сэки)</li>
+                                <li>Специальные чайные домики и сады, создающие атмосферу умиротворения</li>
+                            </ul>
+                            <p class="mobile-text-lg">Японская чайная церемония — это не просто употребление напитка, а целостное философское действо, отражающее принципы дзен-буддизма.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Английская чайная культура -->
+            <section class="mb-8 md:mb-12 mobile-section-padding" aria-labelledby="uk-heading">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 items-center">
+                    <div class="order-2 lg:order-1">
+                        <h2 id="uk-heading" class="text-2xl md:text-3xl font-bold text-high-contrast mb-4 md:mb-6">Англия — пять часов чаепития</h2>
+                        <div class="space-y-3 md:space-y-4 text-high-contrast">
+                            <p class="mobile-text-lg">Английская чайная культура — относительно молодая по сравнению с азиатской, но не менее знаменитая. Она сформировалась в XIX веке и стала неотъемлемой частью британской идентичности.</p>
+                            <p class="mobile-text-lg">Характерные черты английского чаепития:</p>
+                            <ul class="list-disc list-inside space-y-2 mobile-text-lg">
+                                <li><span class="font-medium">Afternoon Tea</span> — послеобеденное чаепитие с 15:00 до 17:00 с легкими закусками</li>
+                                <li><span class="font-medium">High Tea</span> — более существенная вечерняя трапеза с чаем</li>
+                                <li>Крепкие черные чаи, часто купажированные: English Breakfast, Earl Grey</li>
+                                <li>Традиция добавления молока в чай (сначала молоко, потом чай)</li>
+                                <li>Сложный этикет, регулирующий все аспекты чаепития</li>
+                            </ul>
+                            <p class="mobile-text-lg">Чай в Англии — это не просто напиток, а социальный ритуал, объединяющий людей.</p>
+                        </div>
+                    </div>
+                    <div class="order-1 lg:order-2">
+                        <img src="https://images.unsplash.com/photo-1592417817098-8fd3d9eb14a5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="Английское послеобеденное чаепитие с традиционным сервизом и выпечкой" 
+                             class="culture-image w-full rounded-lg shadow-lg"
+                             loading="lazy"
+                             width="800"
+                             height="600">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Русская чайная культура -->
+            <section class="mb-8 md:mb-12 mobile-section-padding" aria-labelledby="russia-heading">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 items-center">
+                    <div>
+                        <img src="https://images.unsplash.com/photo-1598974357771-1c91b65b38c1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="Русское чаепитие с самоваром, традиционными угощениями и чайной парой" 
+                             class="culture-image w-full rounded-lg shadow-lg"
+                             loading="lazy"
+                             width="800"
+                             height="600">
+                    </div>
+                    <div>
+                        <h2 id="russia-heading" class="text-2xl md:text-3xl font-bold text-high-contrast mb-4 md:mb-6">Россия — самовар и душевные беседы</h2>
+                        <div class="space-y-3 md:space-y-4 text-high-contrast">
+                            <p class="mobile-text-lg">Русская чайная традиция формировалась под влиянием как восточных, так и европейских обычаев, приобретя уникальные черты.</p>
+                            <p class="mobile-text-lg">Особенности русского чаепития:</p>
+                            <ul class="list-disc list-inside space-y-2 mobile-text-lg">
+                                <li>Использование самовара — устройства для кипячения воды и поддержания ее температуры</li>
+                                <li>Предпочтение крепким черным чаям, часто с добавками (травами, ягодами, фруктами)</li>
+                                <li>Традиция пить чай из блюдечка вприкуску с сахаром</li>
+                                <li>Обильные угощения: выпечка, варенье, мед, конфеты</li>
+                                <li>Чай как повод для долгих задушевных бесед в кругу семьи или друзей</li>
+                            </ul>
+                            <p class="mobile-text-lg">В России чаепитие стало символом гостеприимства и душевного общения.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Другие чайные культуры -->
+            <section class="mb-8 md:mb-12 mobile-section-padding" aria-labelledby="other-heading">
+                <h2 id="other-heading" class="text-2xl md:text-3xl font-bold text-high-contrast mb-6 text-center">Другие чайные традиции мира</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                    <!-- Турецкая культура -->
+                    <div class="bg-[#d0e8d0] dark:bg-[#002612] p-4 md:p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg md:text-xl font-semibold text-high-contrast mb-3 md:mb-4">Турция</h3>
+                        <p class="text-high-contrast mobile-text-lg">
+                            Турецкий чай (çay) готовится в двухъярусном чайнике и подается в небольших стеклянных стаканчиках. Это крепкий черный чай, который пьют с сахаром, но без молока. Чай в Турции — символ гостеприимства.
+                        </p>
+                    </div>
+                    
+                    <!-- Марокканская культура -->
+                    <div class="bg-[#d0e8d0] dark:bg-[#002612] p-4 md:p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg md:text-xl font-semibold text-high-contrast mb-3 md:mb-4">Марокко</h3>
+                        <p class="text-high-contrast mobile-text-lg">
+                            Знаменитый марокканский мятный чай готовится с большим количеством свежей мяты и сахара. Его наливают с высоты, чтобы появилась пенка. Этот чай — важная часть гостеприимства и социальных ритуалов.
+                        </p>
+                    </div>
+                    
+                    <!-- Тайваньская культура -->
+                    <div class="bg-[#d0e8d0] dark:bg-[#002612] p-4 md:p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg md:text-xl font-semibold text-high-contrast mb-3 md:mb-4">Тайвань</h3>
+                        <p class="text-high-contrast mobile-text-lg">
+                            Тайвань славится своими улунами и чайными культурами, сочетающими китайские традиции с местными особенностями. Здесь популярен молочный улун и развита культура чайных домов, где можно насладиться чаем в спокойной обстановке.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Призыв к действию -->
+            <section class="mb-8 md:mb-12 text-center bg-[#d0e8d0] dark:bg-[#002612] p-6 md:p-8 rounded-lg mobile-section-padding">
+                <h2 class="text-xl md:text-2xl font-bold text-high-contrast mb-3 md:mb-4">Углубитесь в мир чайных традиций</h2>
+                <p class="text-high-contrast mb-4 md:mb-6 mobile-text-lg">Изучайте, пробуйте и делитесь своими впечатлениями от чайных культур мира</p>
+                <div class="flex justify-center gap-3 md:gap-4 flex-wrap">
+                    <a href="guide.html" class="touch-target bg-[#007a4d] hover:bg-[#005a34] text-white font-bold py-3 px-6 rounded smooth-transition mobile-text-lg" aria-label="Перейти к справочнику по чаям">Изучить справочник</a>
+                    <a href="index.html" class="touch-target bg-[#004225] hover:bg-[#002612] text-white font-bold py-3 px-6 rounded smooth-transition mobile-text-lg" aria-label="Вернуться на главную страницу">На главную</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Подвал -->
+    <footer class="bg-[#d0e8d0] border-gray-200 dark:bg-[#002612] dark:border-gray-700 mt-auto" role="contentinfo">
+        <div class="w-full max-w-screen-xl mx-auto p-4 md:py-8">
+            <div class="sm:flex sm:items-center sm:justify-between">
+                <a href="index.html" class="flex items-center mb-4 sm:mb-0 space-x-3 rtl:space-x-reverse" aria-label="На главную страницу">
+                    <img class="logot-html" src="https://i.ibb.co/pBkSCrFV/tea-w.png" alt="Логотип Чайный путь" width="48" height="48" loading="lazy">
+                    <span class="self-center text-xl md:text-2xl font-semibold whitespace-nowrap dark:text-[#e0e0d0] text-[#004225] font-serif">Чайный путь</span>
+                </a>
+                <ul class="flex flex-wrap items-center mb-6 text-sm font-medium text-[#004225] sm:mb-0 dark:text-[#e0e0d0]">
+                    <li>
+                        <a href="#" class="touch-target hover:underline me-4 md:me-6 py-1 mobile-text-lg">Политика конфиденциальности</a>
+                    </li>
+                    <li>
+                        <a href="#" class="touch-target hover:underline me-4 md:me-6 py-1 mobile-text-lg">Условия использования</a>
+                    </li>
+                    <li>
+                        <a href="#" class="touch-target hover:underline py-1 mobile-text-lg">Контакты</a>
+                    </li>
+                </ul>
+            </div>
+            <hr class="my-4 md:my-6 border-gray-300 sm:mx-auto dark:border-gray-700 lg:my-8">
+            <span class="block text-sm text-[#004225] sm:text-center dark:text-[#e0e0d0] mobile-text-lg">© 2025 <a href="index.html" class="hover:underline">Чайный путь</a>. Все права защищены.</span>
+        </div>
+    </footer>
+
+    <!-- Оптимизированная загрузка скриптов -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.js"></script>
+</body>
+</html>

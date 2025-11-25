@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <meta name="description" content="Войдите в свой аккаунт Чайного пути для доступа к персональным рекомендациям и истории чаепитий">
+
+    
+    <!-- Оптимизированная загрузка CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.css"></noscript>
+
+    <style>
+        .logot-html {
+            transition: transform 0.5s ease;
+        }
+        .logot-html:hover {
+            transform: rotate(360deg);
+        }
+        
+        /* Улучшенные стили для мобильных */
+        #dropdownNavbar {
+            z-index: 1000;
+            position: absolute;
+        }
+        nav {
+            z-index: 100;
+            position: relative;
+        }
+        .tea-houses-container {
+            position: relative;
+            z-index: 9999;
+        }
+        .tea-houses-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            z-index: 10000;
+        }
+        .auth-container {
+            background: linear-gradient(135deg, #d0e8d0 0%, #e0f0e0 100%);
+        }
+        .dark .auth-container {
+            background: linear-gradient(135deg, #002612 0%, #003020 100%);
+        }
+        
+        /* Улучшение сенсорных целей */
+        .touch-target {
+            min-width: 44px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Плавные анимации с учетом prefers-reduced-motion */
+        @media (prefers-reduced-motion: no-preference) {
+            .smooth-transition {
+                transition: all 0.3s ease;
+            }
+        }
+        
+        /* Улучшение читаемости на мобильных */
+        @media (max-width: 768px) {
+            .mobile-text-lg {
+                font-size: 1.125rem;
+                line-height: 1.6;
+            }
+            .mobile-padding {
+                padding: 1rem;
+            }
+            .auth-container {
+                padding: 1.5rem !important;
+            }
+        }
+        
+        /* Улучшение доступности фокуса */
+        .focus-visible:focus {
+            outline: 2px solid #007a4d;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body class="bg-[#e0f0e0] dark:bg-[#003020] min-h-screen flex flex-col">
+    <!-- Навигация -->
+    <header>
+        <nav class="bg-[#d0e8d0] border-gray-200 dark:bg-[#002612] dark:border-gray-700" aria-label="Основная навигация">
+            <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
+                <a href="index.html" class="flex items-center space-x-3 rtl:space-x-reverse" aria-label="На главную страницу">
+                    <div class="group">
+                        <img class="logot-html" src="https://i.ibb.co/pBkSCrFV/tea-w.png" alt="Логотип Чайный путь - стилизованное изображение чайного листа" width="64" height="64" loading="lazy">
+                    </div>
+                    <span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-[#e0e0d0] text-[#004225] font-serif">Чайный путь</span>
+                </a>
+                
+                <!-- Гамбургер меню для мобильных -->
+                <button data-collapse-toggle="navbar-dropdown" type="button" class="touch-target inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-[#004225] rounded-lg md:hidden hover:bg-[#b0d8b0] focus:outline-none focus:ring-2 focus:ring-[#90c890] dark:text-[#e0e0d0] dark:hover:bg-[#005a34] dark:focus:ring-[#007a4d]" aria-controls="navbar-dropdown" aria-expanded="false" aria-label="Переключить меню навигации">
+                    <span class="sr-only">Открыть меню</span>
+                    <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"/>
+                    </svg>
+                </button>
+                
+                <div class="hidden w-full md:block md:w-auto" id="navbar-dropdown">
+                  <ul class="flex flex-col font-medium p-4 md:p-0 mt-4 border border-gray-300 rounded-lg bg-[#d0e8d0] md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 md:bg-[#d0e0d0] dark:bg-[#002612] md:dark:bg-[#002612] dark:border-gray-700">
+                      <li>
+                          <a href="index.html" class="touch-target block py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:hover:bg-[#005a34] md:dark:hover:bg-transparent smooth-transition">Главная</a>
+                      </li>
+                      <li class="tea-houses-container">
+                          <button id="dropdownNavbarLink" data-dropdown-toggle="dropdownNavbar" class="touch-target flex items-center justify-between w-full py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 md:w-auto dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:focus:text-white dark:border-gray-700 dark:hover:bg-[#005a34] md:dark:hover:bg-transparent smooth-transition" aria-expanded="false" aria-haspopup="true">
+                              Чайные
+                              <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+                              </svg>
+                          </button>
+                          <!-- Выпадающее меню "Чайные" -->
+                          <div id="dropdownNavbar" class="tea-houses-dropdown z-10 hidden font-normal bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-[#002612] dark:divide-gray-600">
+                              <ul class="py-2 text-sm text-gray-700 dark:text-[#e0e0d0]" aria-labelledby="dropdownLargeButton">
+                                  <li>
+                                      <a href="https://белаяпанда.рф" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition" target="_blank" rel="noopener noreferrer">Белая панда</a>
+                                  </li>
+                                  <li>
+                                      <a href="https://chajen.nethouse.ru/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition" target="_blank" rel="noopener noreferrer">Чажень</a>
+                                  </li>
+                                  <li>
+                                      <a href="https://chaimafia.orgs.biz/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition" target="_blank" rel="noopener noreferrer">Чайная мафия</a>
+                                  </li>
+                                   <li>
+                                      <a href="https://чайнаяобитель.рф/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition" target="_blank" rel="noopener noreferrer">Чайная обитель</a>
+                                  </li>
+                                   <li>
+                                      <a href="https://www.baolin.ru/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition" target="_blank" rel="noopener noreferrer">Баолинь</a>
+                                  </li>
+                              </ul>
+                          </div>
+                      </li>
+                      <li>
+                          <a href="culture.html" class="touch-target block py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:hover:bg-[#005a34] md:dark:hover:bg-transparent smooth-transition">Культура</a>
+                      </li>
+                      <li>
+                          <a href="guide.html" class="touch-target block py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:hover:bg-[#005a34] md:dark:hover:bg-transparent smooth-transition">Справочник</a>
+                      </li>
+                      <li>
+                          <a href="auth.html" class="touch-target block py-2 px-3 text-white rounded-sm bg-[#007a4d] md:bg-transparent md:text-[#007a4d] md:p-0 md:dark:text-[#a0c0a0] dark:bg-[#007a4d] md:dark:bg-transparent smooth-transition" aria-current="page">Аккаунт</a>
+                      </li>
+                  </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Основное содержимое -->
+    <main class="flex-grow py-8 md:py-12" role="main">
+        <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 mobile-padding">
+            <div class="auth-container rounded-2xl p-6 md:p-8 shadow-lg">
+                <div class="max-w-md mx-auto">
+                    <div class="text-center mb-6 md:mb-8">
+                        <h1 class="text-2xl md:text-3xl font-bold text-[#004225] dark:text-[#e0e0d0] mb-2 md:mb-3">Войдите в аккаунт</h1>
+                        <p class="text-[#004225] dark:text-[#e0e0d0] mobile-text-lg">Получите доступ к персональным рекомендациям и истории чаепитий</p>
+                    </div>
+
+                    <!-- Форма авторизации -->
+                    <form id="loginForm" class="space-y-4 md:space-y-6" aria-labelledby="login-heading">
+                        <h2 id="login-heading" class="sr-only">Форма входа в аккаунт</h2>
+                        
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Email</label>
+                            <input type="email" id="email" name="email" required 
+                                   class="w-full px-4 py-3 rounded-lg border border-[#b0d8b0] dark:border-[#005a34] bg-white dark:bg-[#003828] text-[#004225] dark:text-[#e0e0d0] focus:outline-none focus:ring-2 focus:ring-[#007a4d] transition-colors focus-visible"
+                                   placeholder="ваш@email.com"
+                                   aria-required="true">
+                        </div>
+
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Пароль</label>
+                            <input type="password" id="password" name="password" required 
+                                   class="w-full px-4 py-3 rounded-lg border border-[#b0d8b0] dark:border-[#005a34] bg-white dark:bg-[#003828] text-[#004225] dark:text-[#e0e0d0] focus:outline-none focus:ring-2 focus:ring-[#007a4d] transition-colors focus-visible"
+                                   placeholder="Введите пароль"
+                                   aria-required="true"
+                                   minlength="6">
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="remember" name="remember" 
+                                       class="w-4 h-4 text-[#007a4d] bg-gray-100 border-gray-300 rounded focus:ring-[#007a4d] dark:focus:ring-[#007a4d] dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600 focus-visible">
+                                <label for="remember" class="ms-2 text-sm text-[#004225] dark:text-[#e0e0d0] mobile-text-lg">Запомнить меня</label>
+                            </div>
+                            <a href="#" class="text-sm text-[#007a4d] hover:underline mobile-text-lg">Забыли пароль?</a>
+                        </div>
+
+                        <button type="submit" 
+                                class="touch-target w-full bg-[#007a4d] hover:bg-[#005a34] text-white font-bold py-3 px-4 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#007a4d] focus:ring-offset-2 focus-visible"
+                                aria-label="Войти в аккаунт">
+                            Войти
+                        </button>
+
+                        <div class="text-center">
+                            <p class="text-sm text-[#004225] dark:text-[#e0e0d0] mobile-text-lg">
+                                Еще нет аккаунта? 
+                                <a href="#" id="showRegister" class="text-[#007a4d] hover:underline font-medium">Зарегистрироваться</a>
+                            </p>
+                        </div>
+                    </form>
+
+                    <!-- Форма регистрации (скрыта по умолчанию) -->
+                    <form id="registerForm" class="space-y-4 md:space-y-6 hidden" aria-labelledby="register-heading">
+                        <h2 id="register-heading" class="sr-only">Форма регистрации аккаунта</h2>
+                        
+                        <div>
+                            <label for="regName" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Имя</label>
+                            <input type="text" id="regName" name="name" required 
+                                   class="w-full px-4 py-3 rounded-lg border border-[#b0d8b0] dark:border-[#005a34] bg-white dark:bg-[#003828] text-[#004225] dark:text-[#e0e0d0] focus:outline-none focus:ring-2 focus:ring-[#007a4d] transition-colors focus-visible"
+                                   placeholder="Ваше имя"
+                                   aria-required="true">
+                        </div>
+
+                        <div>
+                            <label for="regEmail" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Email</label>
+                            <input type="email" id="regEmail" name="email" required 
+                                   class="w-full px-4 py-3 rounded-lg border border-[#b0d8b0] dark:border-[#005a34] bg-white dark:bg-[#003828] text-[#004225] dark:text-[#e0e0d0] focus:outline-none focus:ring-2 focus:ring-[#007a4d] transition-colors focus-visible"
+                                   placeholder="ваш@email.com"
+                                   aria-required="true">
+                        </div>
+
+                        <div>
+                            <label for="regPassword" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Пароль</label>
+                            <input type="password" id="regPassword" name="password" required 
+                                   class="w-full px-4 py-3 rounded-lg border border-[#b0d8b0] dark:border-[#005a34] bg-white dark:bg-[#003828] text-[#004225] dark:text-[#e0e0d0] focus:outline-none focus:ring-2 focus:ring-[#007a4d] transition-colors focus-visible"
+                                   placeholder="Не менее 6 символов"
+                                   aria-required="true"
+                                   minlength="6">
+                        </div>
+
+                        <div>
+                            <label for="regConfirmPassword" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Подтвердите пароль</label>
+                            <input type="password" id="regConfirmPassword" name="confirmPassword" required 
+                                   class="w-full px-4 py-3 rounded-lg border border-[#b0d8b0] dark:border-[#005a34] bg-white dark:bg-[#003828] text-[#004225] dark:text-[#e0e0d0] focus:outline-none focus:ring-2 focus:ring-[#007a4d] transition-colors focus-visible"
+                                   placeholder="Повторите пароль"
+                                   aria-required="true"
+                                   minlength="6">
+                        </div>
+
+                        <div class="flex items-center">
+                            <input type="checkbox" id="agreeTerms" name="agreeTerms" required 
+                                   class="w-4 h-4 text-[#007a4d] bg-gray-100 border-gray-300 rounded focus:ring-[#007a4d] dark:focus:ring-[#007a4d] dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600 focus-visible">
+                            <label for="agreeTerms" class="ms-2 text-sm text-[#004225] dark:text-[#e0e0d0] mobile-text-lg">
+                                Я согласен с <a href="#" class="text-[#007a4d] hover:underline">условиями использования</a>
+                            </label>
+                        </div>
+
+                        <button type="submit" 
+                                class="touch-target w-full bg-[#007a4d] hover:bg-[#005a34] text-white font-bold py-3 px-4 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#007a4d] focus:ring-offset-2 focus-visible"
+                                aria-label="Зарегистрировать аккаунт">
+                            Зарегистрироваться
+                        </button>
+
+                        <div class="text-center">
+                            <p class="text-sm text-[#004225] dark:text-[#e0e0d0] mobile-text-lg">
+                                Уже есть аккаунт? 
+                                <a href="#" id="showLogin" class="text-[#007a4d] hover:underline font-medium">Войти</a>
+                            </p>
+                        </div>
+                    </form>
+
+                    <!-- Уведомления -->
+                    <div id="authMessage" class="hidden mt-4 p-4 rounded-lg text-sm mobile-text-lg" role="alert" aria-live="polite"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Подвал -->
+    <footer class="bg-[#d0e8d0] border-gray-200 dark:bg-[#002612] dark:border-gray-700 mt-auto" role="contentinfo">
+        <div class="w-full max-w-screen-xl mx-auto p-4 md:py-8">
+            <div class="sm:flex sm:items-center sm:justify-between">
+                <a href="index.html" class="flex items-center mb-4 sm:mb-0 space-x-3 rtl:space-x-reverse" aria-label="На главную страницу">
+                    <img class="logot-html" src="https://i.ibb.co/pBkSCrFV/tea-w.png" alt="Логотип Чайный путь" width="48" height="48" loading="lazy">
+                    <span class="self-center text-xl md:text-2xl font-semibold whitespace-nowrap dark:text-[#e0e0d0] text-[#004225] font-serif">Чайный путь</span>
+                </a>
+                <ul class="flex flex-wrap items-center mb-6 text-sm font-medium text-[#004225] sm:mb-0 dark:text-[#e0e0d0]">
+                    <li>
+                        <a href="#" class="touch-target hover:underline me-4 md:me-6 py-1 mobile-text-lg">Политика конфиденциальности</a>
+                    </li>
+                    <li>
+                        <a href="#" class="touch-target hover:underline me-4 md:me-6 py-1 mobile-text-lg">Условия использования</a>
+                    </li>
+                    <li>
+                        <a href="#" class="touch-target hover:underline py-1 mobile-text-lg">Контакты</a>
+                    </li>
+                </ul>
+            </div>
+            <hr class="my-4 md:my-6 border-gray-300 sm:mx-auto dark:border-gray-700 lg:my-8">
+            <span class="block text-sm text-[#004225] sm:text-center dark:text-[#e0e0d0] mobile-text-lg">© 2025 <a href="index.html" class="hover:underline">Чайный путь</a>. Все права защищены.</span>
+        </div>
+    </footer>
+
+    <!-- Оптимизированная загрузка скриптов -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.js"></script>
+
+    <script defer>
+        // Переключение между формами входа и регистрации
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const showRegister = document.getElementById('showRegister');
+            const showLogin = document.getElementById('showLogin');
+            const authMessage = document.getElementById('authMessage');
+
+            showRegister.addEventListener('click', function(e) {
+                e.preventDefault();
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                authMessage.classList.add('hidden');
+                // Обновляем ARIA атрибуты для доступности
+                document.getElementById('login-heading').setAttribute('aria-hidden', 'true');
+                document.getElementById('register-heading').setAttribute('aria-hidden', 'false');
+            });
+
+            showLogin.addEventListener('click', function(e) {
+                e.preventDefault();
+                registerForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                authMessage.classList.add('hidden');
+                // Обновляем ARIA атрибуты для доступности
+                document.getElementById('register-heading').setAttribute('aria-hidden', 'true');
+                document.getElementById('login-heading').setAttribute('aria-hidden', 'false');
+            });
+
+            // Обработка формы входа
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(loginForm);
+                
+                // Валидация формы
+                if (!validateEmail(formData.get('email'))) {
+                    showMessage('Пожалуйста, введите корректный email адрес', 'error');
+                    return;
+                }
+
+                if (formData.get('password').length < 6) {
+                    showMessage('Пароль должен содержать не менее 6 символов', 'error');
+                    return;
+                }
+
+                // Здесь будет отправка на сервер
+                showMessage('Вход выполнен успешно! Перенаправляем...', 'success');
+                
+                // Имитация задержки для демонстрации
+                setTimeout(() => {
+                    // В реальном приложении здесь будет редирект
+                    console.log('Login successful');
+                }, 1500);
+            });
+
+            // Обработка формы регистрации
+            registerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(registerForm);
+                const password = formData.get('password');
+                const confirmPassword = formData.get('confirmPassword');
+
+                // Валидация формы
+                if (!formData.get('name').trim()) {
+                    showMessage('Пожалуйста, введите ваше имя', 'error');
+                    return;
+                }
+
+                if (!validateEmail(formData.get('email'))) {
+                    showMessage('Пожалуйста, введите корректный email адрес', 'error');
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    showMessage('Пароли не совпадают!', 'error');
+                    return;
+                }
+
+                if (password.length < 6) {
+                    showMessage('Пароль должен содержать не менее 6 символов', 'error');
+                    return;
+                }
+
+                if (!document.getElementById('agreeTerms').checked) {
+                    showMessage('Необходимо согласиться с условиями использования', 'error');
+                    return;
+                }
+
+                // Здесь будет отправка на сервер
+                showMessage('Регистрация прошла успешно! Добро пожаловать!', 'success');
+                
+                // Имитация задержки для демонстрации
+                setTimeout(() => {
+                    // В реальном приложении здесь будет редирект или автоматический вход
+                    console.log('Registration successful');
+                }, 1500);
+            });
+
+            function showMessage(text, type) {
+                authMessage.textContent = text;
+                authMessage.className = 'mt-4 p-4 rounded-lg text-sm mobile-text-lg ';
+                
+                if (type === 'success') {
+                    authMessage.classList.add('bg-green-100', 'text-green-700', 'dark:bg-green-900', 'dark:text-green-300');
+                } else {
+                    authMessage.classList.add('bg-red-100', 'text-red-700', 'dark:bg-red-900', 'dark:text-red-300');
+                }
+                
+                authMessage.classList.remove('hidden');
+                
+                // Автоматическое скрытие сообщения через 5 секунд
+                setTimeout(() => {
+                    authMessage.classList.add('hidden');
+                }, 5000);
+            }
+
+            function validateEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+
+            // Улучшение доступности для клавиатурной навигации
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    authMessage.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

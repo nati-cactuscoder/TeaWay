@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        
+        if (!currentUser) {
+            window.location.href = 'authorization.html';
+            return;
+        }
+
+        // Для страницы admin.html - проверка роли
+        if (window.location.pathname.includes('admin.html') && currentUser.ID_Post !== "1") {
+            window.location.href = 'personalaccount.html';
+        }
+
+        // Можно использовать данные пользователя
+        console.log('Текущий пользователь:', currentUser);
+    });
+</script>
+    <html lang="ru">
+    <meta name="robots" content="index, follow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Панель администратора для управления контентом чайного справочника">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <header class="flex flex-col md:flex-row items-center justify-between p-4"></header>
+    <!-- Подключение стилей -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.css" rel="stylesheet" />
+    
+    <!-- Кастомные стили -->
+    <style>
+        .tea-bg-pattern {
+            background-color: #e0f0e0;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c0d8c0' fill-opacity='0.2'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        
+        .dark .tea-bg-pattern {
+            background-color: #003020;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23225533' fill-opacity='0.2'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        
+        .notification-banner {
+            background-color: rgba(192, 216, 192, 0.9);
+            border-bottom: 1px solid #a0c0a0;
+        }
+        
+        .dark .notification-banner {
+            background-color: rgba(0, 64, 32, 0.9);
+            border-bottom: 1px solid #002010;
+        }
+        
+        .logot-html {
+            transition: transform 0.3s ease;
+        }
+        
+        .logot-html:hover {
+            transform: rotate(15deg);
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-stack {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .mobile-stack > * {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#e0f0e0] dark:bg-[#003020] tea-bg-pattern min-h-screen flex flex-col">
+    <!-- Баннер уведомления -->
+    <div id="globalNotification" class="notification-banner hidden p-4">
+        <div class="max-w-screen-xl mx-auto flex justify-between items-center">
+            <p id="notificationText" class="text-[#004225] dark:text-[#e0e0d0]"></p>
+            <button id="closeNotification" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 ml-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Навигация -->
+    <nav class="bg-[#d0e8d0] border-gray-200 dark:bg-[#002612] dark:border-gray-700 z-10 relative">
+        <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
+            <a href="#" class="flex items-center space-x-3 rtl:space-x-reverse">
+                <div class="group">
+                    <img class="logot-html group-hover:animate-spin" src="https://i.ibb.co/pBkSCrFV/tea-w.png" alt="Логотип Чайный путь" width="64" height="64" />
+                </div>
+                <span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-[#e0e0d0] text-[#004225] font-serif">Чайный путь | Админ</span>
+            </a>
+            
+            <div class="flex items-center space-x-4">
+                <button id="logoutButton" class="px-4 py-2 bg-[#004225] text-white rounded-md hover:bg-[#003020] transition flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd" />
+                    </svg>
+                    Выйти
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основное содержимое -->
+    <main class="relative z-10 py-8 flex-grow">
+        <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Приветствие -->
+            <div class="bg-[#d0e8d0] dark:bg-[#002612] p-6 rounded-lg shadow-sm mb-8">
+                <h1 class="text-3xl font-bold text-[#004225] dark:text-[#e0e0d0] mb-2">Добро пожаловать, Администратор!</h1>
+                <p class="text-[#004225] dark:text-[#e0e0d0]">Здесь вы можете управлять всем содержимым чайного портала</p>
+                <div class="mt-4 flex flex-wrap gap-4">
+                    <div class="bg-[#c0e0c0] dark:bg-[#003020] p-3 rounded-lg flex-1 min-w-[200px]">
+                        <h3 class="text-sm font-medium text-[#004225] dark:text-[#e0e0d0]">Всего пользователей</h3>
+                        <p id="totalUsers" class="text-2xl font-bold text-[#004225] dark:text-[#e0e0d0]">...</p>
+                    </div>
+                    <div class="bg-[#c0e0c0] dark:bg-[#003020] p-3 rounded-lg flex-1 min-w-[200px]">
+                        <h3 class="text-sm font-medium text-[#004225] dark:text-[#e0e0d0]">Всего статей</h3>
+                        <p id="totalArticles" class="text-2xl font-bold text-[#004225] dark:text-[#e0e0d0]">...</p>
+                    </div>
+                    <div class="bg-[#c0e0c0] dark:bg-[#003020] p-3 rounded-lg flex-1 min-w-[200px]">
+                        <h3 class="text-sm font-medium text-[#004225] dark:text-[#e0e0d0]">Новых за неделю</h3>
+                        <p id="weeklyActivity" class="text-2xl font-bold text-[#004225] dark:text-[#e0e0d0]">...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Управление пользователями -->
+            <section class="mb-12">
+                <h2 class="text-2xl font-semibold text-[#004225] dark:text-[#e0e0d0] mb-6">Управление пользователями</h2>
+                
+                <div class="bg-[#d0e8d0] dark:bg-[#002612] rounded-lg shadow-sm overflow-hidden">
+                    <div class="p-4 flex flex-wrap justify-between items-center gap-4">
+                        <div class="flex items-center">
+                            <input type="text" id="userSearch" placeholder="Поиск пользователей..." class="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="exportUsersBtn" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                                Экспорт
+                            </button>
+                            <button id="refreshUsersBtn" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+                                </svg>
+                                Обновить
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-300 dark:divide-gray-600">
+                            <thead class="bg-[#c0e0c0] dark:bg-[#003020]">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">ID</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">Логин</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">Статус</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">Дата регистрации</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">Справочник</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody" class="divide-y divide-gray-300 dark:divide-gray-600">
+                                <tr>
+                                    <td colspan="6" class="px-6 py-4 text-center text-[#004225] dark:text-[#e0e0d0]">Загрузка данных...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="p-4 flex justify-between items-center border-t border-gray-300 dark:border-gray-600">
+                        <div class="text-sm text-[#004225] dark:text-[#e0e0d0]" id="usersCount">Загрузка...</div>
+                        <div class="flex gap-2">
+                            <button id="prevUsersPageBtn" class="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded-md disabled:opacity-50" disabled>← Назад</button>
+                            <span class="px-3 py-1 text-[#004225] dark:text-[#e0e0d0]" id="currentUsersPage">1</span>
+                            <button id="nextUsersPageBtn" class="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded-md disabled:opacity-50" disabled>Вперед →</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Управление новостями -->
+            <section class="mb-12">
+                <h2 class="text-2xl font-semibold text-[#004225] dark:text-[#e0e0d0] mb-6">Управление новостями</h2>
+                
+                <!-- Форма добавления новостей -->
+                <div class="bg-[#d0e8d0] dark:bg-[#002612] p-6 rounded-lg shadow-sm mb-8">
+                    <h3 class="text-xl font-semibold text-[#004225] dark:text-[#e0e0d0] mb-4">Добавить новость</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="date" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Дата*</label>
+                            <input type="date" id="date" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        </div>
+                        <div>
+                            <label for="heading" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Заголовок*</label>
+                            <input type="text" id="heading" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <label for="content" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Текст новости*</label>
+                        <textarea id="content" rows="4" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></textarea>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <label for="image" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Изображение*</label>
+                        <input type="file" id="image" accept="image/*" class="block w-full text-sm text-gray-500
+                            file:mr-4 file:py-2 file:px-4
+                            file:rounded-md file:border-0
+                            file:text-sm file:font-semibold
+                            file:bg-green-50 file:text-green-700 dark:file:bg-green-900 dark:file:text-green-200
+                            hover:file:bg-green-100 dark:hover:file:bg-green-800" required>
+                    </div>
+                    
+                    <div class="mt-6 flex justify-end gap-4">
+                        <button id="clearNewsForm" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition">
+                            Очистить форму
+                        </button>
+                        <button id="addNewsButton" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+                            </svg>
+                            Добавить новость
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Список новостей -->
+                <div class="bg-[#d0e8d0] dark:bg-[#002612] p-6 rounded-lg shadow-sm">
+                    <div class="flex flex-wrap justify-between items-center mb-4 gap-4">
+                        <h3 class="text-xl font-semibold text-[#004225] dark:text-[#e0e0d0]">Все новости</h3>
+                        <div class="flex gap-2">
+                            <input type="text" id="searchNews" placeholder="Поиск новостей..." class="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                            <button id="refreshNewsBtn" class="px-3 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-300 dark:divide-gray-600">
+                            <thead class="bg-[#c0e0c0] dark:bg-[#003020]">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">Дата</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">Заголовок</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">Статус</th>
+                                    <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="newsTableBody" class="divide-y divide-gray-300 dark:divide-gray-600">
+                                <tr>
+                                    <td colspan="4" class="px-6 py-4 text-center text-[#004225] dark:text-[#e0e0d0]">Загрузка новостей...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-4 flex justify-between items-center">
+                        <div class="text-sm text-[#004225] dark:text-[#e0e0d0]" id="newsCount">Загрузка...</div>
+                        <div class="flex gap-2">
+                            <button id="prevNewsPageBtn" class="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded-md disabled:opacity-50" disabled>← Назад</button>
+                            <span class="px-3 py-1 text-[#004225] dark:text-[#e0e0d0]" id="currentNewsPage">1</span>
+                            <button id="nextNewsPageBtn" class="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded-md disabled:opacity-50" disabled>Вперед →</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Управление уведомлениями -->
+            <section class="mb-12">
+                <h2 class="text-2xl font-semibold text-[#004225] dark:text-[#e0e0d0] mb-6">Управление глобальными уведомлениями</h2>
+                
+                <div class="bg-[#d0e8d0] dark:bg-[#002612] p-6 rounded-lg shadow-sm mb-6">
+                    <div class="mb-4">
+                        <label for="notificationMessage" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Текст сообщения</label>
+                        <textarea id="notificationMessage" rows="4" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-green-500 dark:focus:border-green-500" placeholder="Введите текст сообщения..."></textarea>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="notificationStart" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Дата начала показа</label>
+                            <input type="datetime-local" id="notificationStart" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-green-500 focus:border-green-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-green-500 dark:focus:border-green-500">
+                        </div>
+                        <div>
+                            <label for="notificationEnd" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Дата окончания показа</label>
+                            <input type="datetime-local" id="notificationEnd" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-green-500 focus:border-green-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-green-500 dark:focus:border-green-500">
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-4">
+                        <button id="saveNotificationBtn" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                            Опубликовать
+                        </button>
+                        <button id="clearNotificationBtn" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                            </svg>
+                            Очистить форму
+                        </button>
+                        <button id="testNotificationBtn" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M7.429 4.805a.75.75 0 011.142 0l5.25 6.5a.75.75 0 11-1.142.976L12 10.976V16a.75.75 0 01-1.5 0v-5.024l-3.68 4.543a.75.75 0 11-1.142-.976l5.25-6.5zM3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+                            </svg>
+                            Тестировать
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="bg-[#d0e8d0] dark:bg-[#002612] p-6 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-semibold text-[#004225] dark:text-[#e0e0d0] mb-4">Активные уведомления</h3>
+                    <div id="activeNotifications" class="space-y-4">
+                        <div class="text-center text-[#004225] dark:text-[#e0e0d0]">Загрузка данных...</div>
+                    </div>
+                </div>
+            </section>
+
+           <!-- Управление статьями о чае -->
+<section class="mb-12">
+    <h2 class="text-2xl font-semibold text-[#004225] dark:text-[#e0e0d0] mb-6">Управление статьями о чае</h2>
+    
+    <!-- Форма добавления/редактирования статьи -->
+    <div class="bg-[#d0e8d0] dark:bg-[#002612] p-6 rounded-lg shadow-sm mb-8">
+        <h3 class="text-xl font-semibold text-[#004225] dark:text-[#e0e0d0] mb-4" id="formTitle">Добавить новую статью</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label for="articleTitle" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Название статьи*</label>
+                <input type="text" id="articleTitle" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+            </div>
+            <div>
+                <label for="articleType" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Тип статьи*</label>
+                <div class="flex gap-2">
+                    <select id="articleType" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        <option value="history">История чая</option>
+                        <option value="types">Виды чая</option>
+                        <option value="benefits">Польза для здоровья</option>
+                        <option value="traditions">Традиции чаепития</option>
+                        <option value="other">Другое</option>
+                    </select>
+                    <button id="addNewTypeBtn" class="px-3 py-2 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-md hover:bg-blue-200 dark:hover:bg-blue-800 transition">+</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <label for="articleShortDesc" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Краткое описание*</label>
+            <textarea id="articleShortDesc" rows="2" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></textarea>
+        </div>
+        
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label for="articleImage" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Главное изображение (URL)</label>
+                <div class="flex gap-2">
+                    <input type="text" id="articleImage" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" placeholder="https://example.com/image.jpg">
+                    <button id="uploadImageBtn" class="px-3 py-2 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-md hover:bg-green-200 dark:hover:bg-green-800 transition">Загрузить</button>
+                </div>
+                <div id="imagePreview" class="mt-2 hidden">
+                    <img src="" alt="Превью изображения" class="max-h-40 rounded-md">
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <label for="articleContent" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Текст статьи*</label>
+            <textarea id="articleContent" rows="10" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" required></textarea>
+        </div>
+        
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label for="articleTags" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Теги (через запятую)</label>
+                <input type="text" id="articleTags" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" placeholder="зеленый чай, здоровье, китай">
+            </div>
+            <div>
+                <label for="articleAuthor" class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Автор</label>
+                <input type="text" id="articleAuthor" class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" placeholder="Имя автора">
+            </div>
+        </div>
+        
+        <div class="mt-6 flex flex-wrap justify-end gap-4">
+            <button id="previewArticleBtn" class="px-4 py-2 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 rounded-md hover:bg-yellow-200 dark:hover:bg-yellow-800 transition flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                    <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+                </svg>
+                Предпросмотр
+            </button>
+            <button id="clearArticleForm" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                </svg>
+                Очистить форму
+            </button>
+            <button id="saveArticleBtn" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                </svg>
+                Сохранить статью
+            </button>
+        </div>
+    </div>
+    
+                <!-- Список существующих статей -->
+                <div class="bg-[#d0e8d0] dark:bg-[#002612] p-6 rounded-lg shadow-sm">
+                    <div class="flex flex-wrap justify-between items-center mb-4 gap-4">
+                        <h3 class="text-xl font-semibold text-[#004225] dark:text-[#e0e0d0]">Все статьи</h3>
+                        <div class="flex gap-2">
+                            <select id="filterType" class="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                <option value="all">Все типы</option>
+                                <option value="history">История чая</option>
+                                <option value="types">Виды чая</option>
+                                <option value="benefits">Польза для здоровья</option>
+                                <option value="traditions">Традиции чаепития</option>
+                                <option value="other">Другое</option>
+                            </select>
+                            <input type="text" id="searchArticles" class="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white" placeholder="Поиск...">
+                            <button id="refreshArticlesBtn" class="px-3 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-300 dark:divide-gray-600">
+                            <thead class="bg-[#c0e0c0] dark:bg-[#003020]">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">Название</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">Тип</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">Дата</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">Статус</th>
+                                    <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-[#004225] dark:text-[#e0e0d0] uppercase tracking-wider">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="articlesTableBody" class="divide-y divide-gray-300 dark:divide-gray-600">
+                                <tr>
+                                    <td colspan="5" class="px-6 py-4 text-center text-[#004225] dark:text-[#e0e0d0]">Загрузка статей...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-4 flex justify-between items-center">
+                        <div class="text-sm text-[#004225] dark:text-[#e0e0d0]" id="articlesCount">Загрузка...</div>
+                        <div class="flex gap-2">
+                            <button id="prevPageBtn" class="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded-md disabled:opacity-50" disabled>← Назад</button>
+                            <span class="px-3 py-1 text-[#004225] dark:text-[#e0e0d0]" id="currentPage">1</span>
+                            <button id="nextPageBtn" class="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded-md disabled:opacity-50" disabled>Вперед →</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Модальное окно для загрузки изображений -->
+            <div id="uploadImageModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-[#004225] dark:text-[#e0e0d0]">Загрузка изображения</h3>
+                        <button id="closeUploadModal" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-[#004225] dark:text-[#e0e0d0] mb-2">Выберите файл</label>
+                        <input type="file" id="imageFileInput" accept="image/*" class="block w-full text-sm text-gray-500
+                            file:mr-4 file:py-2 file:px-4
+                            file:rounded-md file:border-0
+                            file:text-sm file:font-semibold
+                            file:bg-green-50 file:text-green-700 dark:file:bg-green-900 dark:file:text-green-200
+                            hover:file:bg-green-100 dark:hover:file:bg-green-800">
+                        <div id="filePreview" class="mt-2 hidden">
+                            <img src="" alt="Превью файла" class="max-h-40 rounded-md">
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end gap-4">
+                        <button id="cancelUploadBtn" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition">Отмена</button>
+                        <button id="confirmUploadBtn" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition">Загрузить</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Модальное окно предпросмотра -->
+            <div id="previewModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-[#004225] dark:text-[#e0e0d0]">Предпросмотр статьи</h3>
+                        <button id="closePreviewModal" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div id="previewContent" class="prose dark:prose-invert max-w-none">
+                        <!-- Содержимое предпросмотра будет вставлено сюда -->
+                    </div>
+                    
+                    <div class="mt-6 flex justify-end">
+                        <button id="closePreviewBtn" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition">Закрыть</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Подвал -->
+    <footer class="bg-[#d0e8d0] border-gray-200 dark:bg-[#002612] dark:border-gray-700 relative z-10">
+        <div class="w-full max-w-screen-xl mx-auto p-4 md:py-8">
+            <div class="sm:flex sm:items-center sm:justify-between">
+                <a href="#" class="flex items-center mb-4 sm:mb-0 space-x-3 rtl:space-x-reverse">
+                    <img class="logot-html" src="https://i.ibb.co/pBkSCrFV/tea-w.png" alt="Логотип Чайный путь" width="64" height="64">
+                    <span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-[#e0e0d0] text-[#004225] font-serif">Чайный путь</span>
+                </a>
+                <ul class="flex flex-wrap items-center mb-6 text-sm font-medium text-[#004225] sm:mb-0 dark:text-[#e0e0d0]">
+                    <li><a href="#" class="hover:underline me-4 md:me-6">Политика конфиденциальности</a></li>
+                    <li><a href="#" class="hover:underline me-4 md:me-6">Условия использования</a></li>
+                    <li><a href="#" class="hover:underline">Контакты</a></li>
+                </ul>
+            </div>
+            <hr class="my-6 border-gray-300 sm:mx-auto dark:border-gray-700 lg:my-8" />
+            <span class="block text-sm text-[#004225] sm:text-center dark:text-[#e0e0d0]">© 2025 <a href="#" class="hover:underline">Чайный путь</a>. Все права защищены.</span>
+        </div>
+    </footer>
+
+    <!-- Подключение скриптов -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.js"></script>
+    <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+    
+    <!-- Основной скрипт админ-панели -->
+    <script type="module">
+        // Подключение необходимых модулей Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-app.js";
+        import { getDatabase, ref, get, set, update, remove, push, child } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-database.js";
+        import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-storage.js";
+        
+        // Конфигурация Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyA2EUDL-VTQEf788r4z5iVhSNklEABLVto",
+            authDomain: "websitetea-22a60.firebaseapp.com",
+            databaseURL: "https://websitetea-22a60-default-rtdb.firebaseio.com",
+            projectId: "websitetea-22a60",
+            storageBucket: "websitetea-22a60.appspot.com",
+            messagingSenderId: "1097751103550",
+            appId: "1:1097751103550:web:cc18eca2909d6e868a296f",
+            measurementId: "G-1HFKJ0QQ1M"
+        };
+        
+        // Инициализация Firebase
+        const firebaseApp = initializeApp(firebaseConfig);
+        const database = getDatabase(firebaseApp);
+        const storage = getStorage(firebaseApp);
+        
+        // Инициализация редактора TinyMCE
+        tinymce.init({
+            selector: '#editor',
+            plugins: 'advlist autolink lists link image charmap preview anchor table code help wordcount',
+            toolbar: 'undo redo | blocks | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | code | help',
+            skin: 'oxide-dark',
+            content_css: 'dark',
+            height: 400,
+            setup: function(editor) {
+                editor.on('change', function () {
+                    document.getElementById('articleContent').value = editor.getContent();
+                });
+            }
+        });
+        
+        // Проверка авторизации администратора
+        function checkAdminAuth() {
+            const isAdmin = true; // Временная заглушка
+            if (!isAdmin) {
+                window.location.href = 'authorization.html';
+            }
+        }
+        
+        // ========== ФУНКЦИИ ДЛЯ РАБОТЫ С ПОЛЬЗОВАТЕЛЯМИ ==========
+        
+        // Загрузка данных пользователей
+        let currentUsersPage = 1;
+        const usersPerPage = 10;
+        let allUsers = [];
+        let filteredUsers = [];
+        
+        async function loadUsers() {
+            try {
+                const snapshot = await get(ref(database, 'Authorization'));
+                const usersData = snapshot.val();
+                
+                if (!usersData) {
+                    allUsers = [];
+                    renderUsersTable();
+                    updateUsersStats();
+                    return;
+                }
+                
+                // Преобразуем объект в массив и сортируем по дате регистрации
+                allUsers = Object.entries(usersData).map(([id, user]) => ({
+                    id,
+                    ...user,
+                    registrationDate: user.registrationDate || 0
+                })).sort((a, b) => b.registrationDate - a.registrationDate);
+                
+                filterUsers();
+                updateUsersStats();
+            } catch (error) {
+                console.error('Ошибка при загрузке пользователей:', error);
+                showError('Не удалось загрузить данные пользователей');
+            }
+        }
+        
+        // Фильтрация пользователей
+        function filterUsers() {
+            const searchText = document.getElementById('userSearch').value.toLowerCase();
+            
+            filteredUsers = allUsers.filter(user => {
+                const matchesSearch = user.Login.toLowerCase().includes(searchText) || 
+                                    user.id.toLowerCase().includes(searchText);
+                return matchesSearch;
+            });
+            
+            currentUsersPage = 1;
+            renderUsersTable();
+        }
+        
+        // Отображение пользователей в таблице
+        function renderUsersTable() {
+            const startIndex = (currentUsersPage - 1) * usersPerPage;
+            const endIndex = startIndex + usersPerPage;
+            const usersToShow = filteredUsers.slice(startIndex, endIndex);
+            
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+            
+            if (usersToShow.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-4 text-center text-[#004225] dark:text-[#e0e0d0]">Пользователи не найдены</td></tr>`;
+            } else {
+                usersToShow.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-[#c0e0c0] dark:hover:bg-[#003020]';
+                    
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-[#004225] dark:text-[#e0e0d0]">${user.id}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-[#004225] dark:text-[#e0e0d0]">${user.Login}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            ${user.isBlocked ? 
+                                '<span class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">Заблокирован</span>' : 
+                                '<span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">Активен</span>'}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-[#004225] dark:text-[#e0e0d0]">
+                            ${user.registrationDate ? new Date(user.registrationDate).toLocaleDateString() : 'Неизвестно'}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button data-user-id="${user.id}" class="action-btn guide-btn text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300">Открыть</button>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                            <button data-user-id="${user.id}" class="action-btn message-btn text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300">Сообщение</button>
+                            ${user.isBlocked ? 
+                                `<button data-user-id="${user.id}" class="action-btn unblock-btn text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300">Разблокировать</button>` : 
+                                `<button data-user-id="${user.id}" class="action-btn block-btn text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">Блокировка</button>`}
+                        </td>
+                    `;
+                    
+                    tbody.appendChild(row);
+                });
+            }
+            
+            // Обновляем информацию о пагинации
+            document.getElementById('usersCount').textContent = `Показано ${startIndex + 1}-${Math.min(endIndex, filteredUsers.length)} из ${filteredUsers.length} пользователей`;
+            document.getElementById('currentUsersPage').textContent = currentUsersPage;
+            
+            // Кнопки пагинации
+            document.getElementById('prevUsersPageBtn').disabled = currentUsersPage === 1;
+            document.getElementById('nextUsersPageBtn').disabled = endIndex >= filteredUsers.length;
+            
+            // Добавляем обработчики для кнопок
+            document.querySelectorAll('.guide-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const userId = e.target.getAttribute('data-user-id');
+                    openUserGuide(userId);
+                });
+            });
+            
+            document.querySelectorAll('.message-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const userId = e.target.getAttribute('data-user-id');
+                    sendUserMessage(userId);
+                });
+            });
+            
+            document.querySelectorAll('.block-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const userId = e.target.getAttribute('data-user-id');
+                    blockUser(userId);
+                });
+            });
+            
+            document.querySelectorAll('.unblock-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const userId = e.target.getAttribute('data-user-id');
+                    unblockUser(userId);
+                });
+            });
+        }
+        
+        // Обновление статистики пользователей
+        function updateUsersStats() {
+            document.getElementById('totalUsers').textContent = allUsers.length;
+            
+            // Подсчет новых пользователей за неделю
+            const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+            const newUsers = allUsers.filter(user => user.registrationDate && user.registrationDate > weekAgo).length;
+            document.getElementById('weeklyActivity').textContent = newUsers;
+        }
+        
+        // Открыть справочник пользователя
+        async function openUserGuide(userId) {
+            try {
+                const userRef = ref(database, `Authorization/${userId}`);
+                const snapshot = await get(userRef);
+                const userData = snapshot.val();
+                
+                // Проверяем, есть ли данные о изменениях пользователя
+                let changesHtml = '<p class="text-gray-500 italic">Данные о изменениях отсутствуют</p>';
+                
+                try {
+                    const changesRef = ref(database, `UserChanges/${userId}`);
+                    const changesSnapshot = await get(changesRef);
+                    const changesData = changesSnapshot.val();
+                    
+                    if (changesData) {
+                        changesHtml = '<div class="max-h-60 overflow-y-auto"><ul class="space-y-2">';
+                        
+                        for (const [date, change] of Object.entries(changesData)) {
+                            changesHtml += `
+                                <li class="border-b pb-2">
+                                    <p class="font-semibold">${new Date(parseInt(date)).toLocaleString()}</p>
+                                    <p>${change.message || 'Изменение данных'}</p>
+                                    ${change.adminAction ? '<span class="text-xs text-blue-600 dark:text-blue-400">(Админ)</span>' : ''}
+                                </li>
+                            `;
+                        }
+                        
+                        changesHtml += '</ul></div>';
+                    }
+                } catch (error) {
+                    console.error('Ошибка при загрузке изменений:', error);
+                }
+                
+                await Swal.fire({
+                    title: `Справочник пользователя ${userData.Login}`,
+                    html: `<div class="text-left space-y-4">
+                        <div class="bg-gray-100 dark:bg-gray-800 p-4 rounded-lg">
+                            <h3 class="font-bold text-lg mb-2">Основная информация</h3>
+                            <p><strong>ID:</strong> ${userId}</p>
+                            <p><strong>Логин:</strong> ${userData.Login}</p>
+                            <p><strong>Статус:</strong> ${userData.isBlocked ? '<span class="text-red-600">Заблокирован</span>' : '<span class="text-green-600">Активен</span>'}</p>
+                            <p><strong>Дата регистрации:</strong> ${userData.registrationDate ? new Date(userData.registrationDate).toLocaleString() : 'Неизвестно'}</p>
+                        </div>
+                        <div class="bg-gray-100 dark:bg-gray-800 p-4 rounded-lg">
+                            <h3 class="font-bold text-lg mb-2">История изменений</h3>
+                            ${changesHtml}
+                        </div>
+                    </div>`,
+                    confirmButtonText: 'Закрыть',
+                    width: '800px'
+                });
+            } catch (error) {
+                console.error('Ошибка при открытии справочника:', error);
+                showError('Не удалось открыть справочник пользователя');
+            }
+        }
+        
+        // Отправка сообщения пользователю
+        async function sendUserMessage(userId) {
+            const { value: message } = await Swal.fire({
+                title: 'Сообщение пользователю',
+                input: 'textarea',
+                inputLabel: 'Текст сообщения',
+                inputPlaceholder: 'Введите ваше сообщение...',
+                showCancelButton: true,
+                confirmButtonText: 'Отправить',
+                cancelButtonText: 'Отмена',
+                inputValidator: (value) => {
+                    if (!value) return 'Нужно ввести текст сообщения!';
+                }
+            });
+            
+            if (message) {
+                try {
+                    // Сохраняем сообщение в истории пользователя
+                    const messageRef = ref(database, `UserMessages/${userId}/${new Date().getTime()}`);
+                    await set(messageRef, {
+                        message: message,
+                        fromAdmin: true,
+                        read: false
+                    });
+                    
+                    await Swal.fire(
+                        'Отправлено!',
+                        'Сообщение было успешно отправлено пользователю.',
+                        'success'
+                    );
+                } catch (error) {
+                    console.error('Ошибка при отправке сообщения:', error);
+                    showError('Не удалось отправить сообщение');
+                }
+            }
+        }
+        
+        // Блокировка пользователя
+        async function blockUser(userId) {
+            const result = await Swal.fire({
+                title: 'Блокировка пользователя',
+                text: "Вы уверены, что хотите заблокировать этого пользователя?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Да, заблокировать!',
+                cancelButtonText: 'Отмена'
+            });
+            
+            if (result.isConfirmed) {
+                try {
+                    await update(ref(database, `Authorization/${userId}`), {
+                        isBlocked: true
+                    });
+                    
+                    // Записываем изменение в историю
+                    const changeRef = ref(database, `UserChanges/${userId}/${new Date().getTime()}`);
+                    await set(changeRef, {
+                        message: "Пользователь заблокирован администратором",
+                        adminAction: true
+                    });
+                    
+                    await Swal.fire(
+                        'Заблокировано!',
+                        'Пользователь был успешно заблокирован.',
+                        'success'
+                    );
+                    
+                    loadUsers();
+                } catch (error) {
+                    console.error('Ошибка при блокировке пользователя:', error);
+                    showError('Не удалось заблокировать пользователя');
+                }
+            }
+        }
+        
+        // Разблокировка пользователя
+        async function unblockUser(userId) {
+            const result = await Swal.fire({
+                title: 'Разблокировка пользователя',
+                text: "Вы уверены, что хотите разблокировать этого пользователя?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Да, разблокировать!',
+                cancelButtonText: 'Отмена'
+            });
+            
+            if (result.isConfirmed) {
+                try {
+                    await update(ref(database, `Authorization/${userId}`), {
+                        isBlocked: false
+                    });
+                    
+                    // Записываем изменение в историю
+                    const changeRef = ref(database, `UserChanges/${userId}/${new Date().getTime()}`);
+                    await set(changeRef, {
+                        message: "Пользователь разблокирован администратором",
+                        adminAction: true
+                    });
+                    
+                    await Swal.fire(
+                        'Разблокировано!',
+                        'Пользователь был успешно разблокирован.',
+                        'success'
+                    );
+                    
+                    loadUsers();
+                } catch (error) {
+                    console.error('Ошибка при разблокировке пользователя:', error);
+                    showError('Не удалось разблокировать пользователя');
+                }
+            }
+        }
+        
+        // Экспорт данных пользователей
+        async function exportUsersData() {
+            try {
+                if (filteredUsers.length === 0) {
+                    showError('Нет данных для экспорта');
+                    return;
+                }
+                
+                // Формируем CSV данные
+                let csvContent = "ID,Логин,Статус,Дата регистрации\n";
+                
+                filteredUsers.forEach(user => {
+                    csvContent += `"${user.id}","${user.Login}","${user.isBlocked ? 'Заблокирован' : 'Активен'}","${user.registrationDate ? new Date(user.registrationDate).toLocaleString() : 'Неизвестно'}"\n`;
+                });
+                
+                // Создаем Blob и ссылку для скачивания
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', `users_export_${new Date().toISOString().slice(0, 10)}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                await Swal.fire(
+                    'Экспорт завершен!',
+                    'Данные пользователей успешно экспортированы в CSV файл.',
+                    'success'
+                );
+            } catch (error) {
+                console.error('Ошибка при экспорте данных:', error);
+                showError('Не удалось экспортировать данные');
+            }
+        }
+        
+        // ========== ФУНКЦИИ ДЛЯ РАБОТЫ С НОВОСТЯМИ ==========
+        
+        // Загрузка новостей
+        async function loadNews() {
+            try {
+                const snapshot = await get(ref(database, 'News'));
+                const newsData = snapshot.val();
+                
+                if (!newsData) {
+                    renderNewsTable([]);
+                    return;
+                }
+                
+                // Преобразуем объект в массив и сортируем по дате
+                const newsArray = Object.entries(newsData).map(([id, news]) => ({
+                    id,
+                    ...news,
+                    date: new Date(news.date).getTime()
+                })).sort((a, b) => b.date - a.date);
+
+                                renderNewsTable(newsArray);
+            } catch (error) {
+                console.error('Ошибка при загрузке новостей:', error);
+                showError('Не удалось загрузить новости');
+            }
+        }
+
+        // Отображение новостей в таблице
+        function renderNewsTable(newsArray) {
+            const tbody = document.getElementById('newsTableBody');
+            tbody.innerHTML = '';
+            
+            if (newsArray.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="px-6 py-4 text-center text-[#004225] dark:text-[#e0e0d0]">Новости не найдены</td></tr>`;
+                return;
+            }
+            
+            newsArray.forEach(news => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-[#c0e0c0] dark:hover:bg-[#003020]';
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-[#004225] dark:text-[#e0e0d0]">
+                        ${new Date(news.date).toLocaleDateString()}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-medium text-[#004225] dark:text-[#e0e0d0]">${news.heading}</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">${news.content.substring(0, 50)}...</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                            Опубликовано
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button data-news-id="${news.id}" class="edit-news-btn mr-2 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300">
+                            Редактировать
+                        </button>
+                        <button data-news-id="${news.id}" class="delete-news-btn text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
+                            Удалить
+                        </button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            // Добавляем обработчики для кнопок
+            document.querySelectorAll('.edit-news-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const newsId = e.target.getAttribute('data-news-id');
+                    editNews(newsId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-news-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const newsId = e.target.getAttribute('data-news-id');
+                    confirmDeleteNews(newsId);
+                });
+            });
+        }
+
+        // Добавление новости
+        async function addNews() {
+            const date = document.getElementById('date').value;
+            const heading = document.getElementById('heading').value.trim();
+            const content = document.getElementById('content').value.trim();
+            const imageFile = document.getElementById('image').files[0];
+            
+            if (!date || !heading || !content || !imageFile) {
+                showError('Заполните все обязательные поля');
+                return;
+            }
+            
+            try {
+                // Загружаем изображение
+                const imageUrl = await uploadImage(imageFile);
+                
+                // Сохраняем новость
+                const newsRef = push(ref(database, 'News'));
+                await set(newsRef, {
+                    date: new Date(date).getTime(),
+                    heading,
+                    content,
+                    imageUrl,
+                    createdAt: Date.now()
+                });
+                
+                await Swal.fire(
+                    'Успешно!',
+                    'Новость была успешно добавлена.',
+                    'success'
+                );
+                
+                // Очищаем форму и обновляем список
+                document.getElementById('newsForm').reset();
+                loadNews();
+            } catch (error) {
+                console.error('Ошибка при добавлении новости:', error);
+                showError('Не удалось добавить новость');
+            }
+        }
+
+        // Редактирование новости
+        async function editNews(newsId) {
+            try {
+                const snapshot = await get(ref(database, `News/${newsId}`));
+                const newsData = snapshot.val();
+                
+                if (!newsData) {
+                    showError('Новость не найдена');
+                    return;
+                }
+                
+                // Заполняем форму данными
+                document.getElementById('date').value = new Date(newsData.date).toISOString().split('T')[0];
+                document.getElementById('heading').value = newsData.heading;
+                document.getElementById('content').value = newsData.content;
+                
+                // Изменяем заголовок формы
+                document.getElementById('formTitle').textContent = 'Редактировать новость';
+                
+                // Прокручиваем к форме
+                document.getElementById('newsForm').scrollIntoView({ behavior: 'smooth' });
+                
+            } catch (error) {
+                console.error('Ошибка при редактировании новости:', error);
+                showError('Не удалось загрузить данные новости');
+            }
+        }
+
+        // Подтверждение удаления новости
+        async function confirmDeleteNews(newsId) {
+            const result = await Swal.fire({
+                title: 'Удаление новости',
+                text: "Вы уверены, что хотите удалить эту новость?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Да, удалить!',
+                cancelButtonText: 'Отмена'
+            });
+            
+            if (result.isConfirmed) {
+                try {
+                    await remove(ref(database, `News/${newsId}`));
+                    
+                    await Swal.fire(
+                        'Удалено!',
+                        'Новость была успешно удалена.',
+                        'success'
+                    );
+                    
+                    loadNews();
+                } catch (error) {
+                    console.error('Ошибка при удалении новости:', error);
+                    showError('Не удалось удалить новость');
+                }
+            }
+        }
+
+        // ========== ФУНКЦИИ ДЛЯ РАБОТЫ С УВЕДОМЛЕНИЯМИ ==========
+        
+        // Сохранение глобального уведомления
+        async function saveNotification() {
+            const message = document.getElementById('notificationMessage').value.trim();
+            const startDate = document.getElementById('notificationStart').value;
+            const endDate = document.getElementById('notificationEnd').value;
+            
+            if (!message) {
+                showError('Введите текст уведомления');
+                return;
+            }
+            
+            const notificationData = {
+                message,
+                timestamp: Date.now()
+            };
+            
+            if (startDate) notificationData.startDate = new Date(startDate).getTime();
+            if (endDate) notificationData.endDate = new Date(endDate).getTime();
+            
+            try {
+                await set(ref(database, 'globalNotification'), notificationData);
+                
+                await Swal.fire(
+                    'Успешно!',
+                    'Уведомление было успешно опубликовано.',
+                    'success'
+                );
+                
+                // Показываем уведомление для теста
+                showGlobalNotification(message);
+            } catch (error) {
+                console.error('Ошибка при сохранении уведомления:', error);
+                showError('Не удалось сохранить уведомление');
+            }
+        }
+
+        // Показать глобальное уведомление
+        function showGlobalNotification(message) {
+            const notification = document.getElementById('globalNotification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = message;
+            notification.classList.remove('hidden');
+            
+            // Автоматическое скрытие через 5 секунд
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Загрузка активных уведомлений
+        async function loadActiveNotifications() {
+            try {
+                const snapshot = await get(ref(database, 'globalNotification'));
+                const notificationData = snapshot.val();
+                
+                const container = document.getElementById('activeNotifications');
+                container.innerHTML = '';
+                
+                if (!notificationData) {
+                    container.innerHTML = '<div class="text-center text-[#004225] dark:text-[#e0e0d0]">Нет активных уведомлений</div>';
+                    return;
+                }
+                
+                const notificationElement = document.createElement('div');
+                notificationElement.className = 'bg-[#c0e0c0] dark:bg-[#003020] p-4 rounded-lg';
+                
+                notificationElement.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-[#004225] dark:text-[#e0e0d0] font-medium">${notificationData.message}</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                ${notificationData.startDate ? `Начало: ${new Date(notificationData.startDate).toLocaleString()}` : ''}
+                                ${notificationData.endDate ? ` | Конец: ${new Date(notificationData.endDate).toLocaleString()}` : ''}
+                            </p>
+                        </div>
+                        <button class="delete-notification-btn text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(notificationElement);
+                
+                // Добавляем обработчик для кнопки удаления
+                notificationElement.querySelector('.delete-notification-btn').addEventListener('click', async () => {
+                    try {
+                        await remove(ref(database, 'globalNotification'));
+                        loadActiveNotifications();
+                    } catch (error) {
+                        console.error('Ошибка при удалении уведомления:', error);
+                        showError('Не удалось удалить уведомление');
+                    }
+                });
+                
+            } catch (error) {
+                console.error('Ошибка при загрузке уведомлений:', error);
+                showError('Не удалось загрузить уведомления');
+            }
+        }
+
+        // ========== ОБЩИЕ ФУНКЦИИ ==========
+        
+        // Загрузка изображения
+        async function uploadImage(file) {
+            try {
+                // Создаем уникальное имя файла
+                const fileName = `uploads/${Date.now()}_${file.name}`;
+                const imageRef = storageRef(storage, fileName);
+                
+                // Загружаем файл
+                await uploadBytes(imageRef, file);
+                
+                // Получаем URL для скачивания
+                return await getDownloadURL(imageRef);
+            } catch (error) {
+                console.error('Ошибка при загрузке изображения:', error);
+                throw new Error('Не удалось загрузить изображение');
+            }
+        }
+
+        // Показать ошибку
+        function showError(message) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Ошибка',
+                text: message
+            });
+        }
+
+        // Выход из системы
+        function logout() {
+            // Здесь должна быть логика выхода
+            window.location.href = 'login.html';
+        }
+
+        // Инициализация страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAdminAuth();
+            
+            // Загрузка данных
+            loadUsers();
+            loadNews();
+            loadActiveNotifications();
+            
+            // Обработчики кнопок
+            document.getElementById('logoutButton').addEventListener('click', logout);
+            document.getElementById('addNewsButton').addEventListener('click', addNews);
+            document.getElementById('saveNotificationBtn').addEventListener('click', saveNotification);
+            document.getElementById('clearNotificationBtn').addEventListener('click', () => {
+                document.getElementById('notificationMessage').value = '';
+            });
+            document.getElementById('testNotificationBtn').addEventListener('click', () => {
+                const message = document.getElementById('notificationMessage').value.trim();
+                if (message) {
+                    showGlobalNotification(message);
+                } else {
+                    showError('Введите текст уведомления для теста');
+                }
+            });
+            document.getElementById('closeNotification').addEventListener('click', () => {
+                document.getElementById('globalNotification').classList.add('hidden');
+            });
+            document.getElementById('exportUsersBtn').addEventListener('click', exportUsersData);
+            document.getElementById('refreshUsersBtn').addEventListener('click', loadUsers);
+            document.getElementById('refreshNewsBtn').addEventListener('click', loadNews);
+            document.getElementById('userSearch').addEventListener('input', filterUsers);
+            document.getElementById('prevUsersPageBtn').addEventListener('click', () => {
+                currentUsersPage--;
+                renderUsersTable();
+            });
+            document.getElementById('nextUsersPageBtn').addEventListener('click', () => {
+                currentUsersPage++;
+                renderUsersTable();
+            });
+        });
+    </script>
+    <button id="logoutButton" class="text-[#004225] dark:text-[#e0e0d0] hover:text-[#007a4d] dark:hover:text-[#a0c0a0]">
+    Выйти
+</button>
+
+<script>
+    document.getElementById('logoutButton').addEventListener('click', () => {
+        localStorage.removeItem('currentUser');
+        window.location.href = 'authorization.html';
+    });
+</script>
+</body>
+</html>
+                

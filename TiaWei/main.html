@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <meta name="description" content="Чайный путь - ваш гид в мир чайной культуры. История, традиции, справочник по чаям и лучшие чайные Новосибирска.">
+
+    
+    <!-- Оптимизированная загрузка CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.css"></noscript>
+
+    <style>
+        .logot-html {
+            transition: transform 0.5s ease;
+        }
+        .logot-html:hover {
+            transform: rotate(360deg);
+        }
+        
+        /* Улучшенные стили для мобильных */
+        #dropdownNavbar {
+            z-index: 1000;
+            position: absolute;
+        }
+        nav {
+            z-index: 100;
+            position: relative;
+        }
+        .tea-houses-container {
+            position: relative;
+            z-index: 9999;
+        }
+        .tea-houses-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            z-index: 10000;
+        }
+        
+        /* Улучшение сенсорных целей */
+        .touch-target {
+            min-width: 44px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Плавные анимации с учетом prefers-reduced-motion */
+        @media (prefers-reduced-motion: no-preference) {
+            .smooth-transition {
+                transition: all 0.3s ease;
+            }
+        }
+        
+        /* Улучшение читаемости на мобильных */
+        @media (max-width: 768px) {
+            .mobile-text-lg {
+                font-size: 1.125rem;
+                line-height: 1.6;
+            }
+            .mobile-padding {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#e0f0e0] dark:bg-[#003020] min-h-screen flex flex-col">
+    <!-- Навигация -->
+    <header>
+        <nav class="bg-[#d0e8d0] border-gray-200 dark:bg-[#002612] dark:border-gray-700" aria-label="Основная навигация">
+            <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
+                <a href="index.html" class="flex items-center space-x-3 rtl:space-x-reverse" aria-label="На главную страницу">
+                    <div class="group">
+                        <img class="logot-html" src="https://i.ibb.co/pBkSCrFV/tea-w.png" alt="Логотип Чайный путь - стилизованное изображение чайного листа" width="64" height="64" loading="lazy">
+                    </div>
+                    <span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-[#e0e0d0] text-[#004225] font-serif">Чайный путь</span>
+                </a>
+                
+                <!-- Гамбургер меню для мобильных -->
+                <button data-collapse-toggle="navbar-dropdown" type="button" class="touch-target inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-[#004225] rounded-lg md:hidden hover:bg-[#b0d8b0] focus:outline-none focus:ring-2 focus:ring-[#90c890] dark:text-[#e0e0d0] dark:hover:bg-[#005a34] dark:focus:ring-[#007a4d]" aria-controls="navbar-dropdown" aria-expanded="false" aria-label="Переключить меню навигации">
+                    <span class="sr-only">Открыть меню</span>
+                    <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"/>
+                    </svg>
+                </button>
+                
+                <div class="hidden w-full md:block md:w-auto" id="navbar-dropdown">
+                  <ul class="flex flex-col font-medium p-4 md:p-0 mt-4 border border-gray-300 rounded-lg bg-[#d0e8d0] md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 md:bg-[#d0e8d0] dark:bg-[#002612] md:dark:bg-[#002612] dark:border-gray-700">
+                      <li>
+                          <a href="index.html" class="touch-target block py-2 px-3 text-white rounded-sm bg-[#007a4d] md:bg-transparent md:text-[#007a4d] md:p-0 md:dark:text-[#a0c0a0] dark:bg-[#007a4d] md:dark:bg-transparent" aria-current="page">Главная</a>
+                      </li>
+                      <li class="tea-houses-container">
+                          <button id="dropdownNavbarLink" data-dropdown-toggle="dropdownNavbar" class="touch-target flex items-center justify-between w-full py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 md:w-auto dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:focus:text-white dark:border-gray-700 dark:hover:bg-[#005a34] md:dark:hover:bg-transparent" aria-expanded="false" aria-haspopup="true">
+                              Чайные
+                              <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+                              </svg>
+                          </button>
+                          <!-- Выпадающее меню "Чайные" -->
+                          <div id="dropdownNavbar" class="tea-houses-dropdown z-10 hidden font-normal bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-[#002612] dark:divide-gray-600">
+                              <ul class="py-2 text-sm text-gray-700 dark:text-[#e0e0d0]" aria-labelledby="dropdownLargeButton">
+                                  <li>
+                                      <a href="https://белаяпанда.рф" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Белая панда</a>
+                                  </li>
+                                  <li>
+                                      <a href="https://chajen.nethouse.ru/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Чажень</a>
+                                  </li>
+                                  <li>
+                                      <a href="https://chaimafia.orgs.biz/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Чайная мафия</a>
+                                  </li>
+                                   <li>
+                                      <a href="https://чайнаяобитель.рф/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Чайная обитель</a>
+                                  </li>
+                                   <li>
+                                      <a href="https://www.baolin.ru/" class="touch-target block px-4 py-2 hover:bg-gray-100 dark:hover:bg-[#005a34] dark:hover:text-white smooth-transition">Баолинь</a>
+                                  </li>
+                              </ul>
+                          </div>
+                      </li>
+                      <li>
+                          <a href="culture.html" class="touch-target block py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:hover:bg-[#005a34] md:dark:hover:bg-transparent smooth-transition">Культура</a>
+                      </li>
+                      <li>
+                          <a href="guide.html" class="touch-target block py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:hover:bg-[#005a34] md:dark:hover:bg-transparent smooth-transition">Справочник</a>
+                      </li>
+                      <li>
+                          <a href="authorization.html" class="touch-target block py-2 px-3 text-[#004225] rounded-sm hover:text-[#007a4d] md:hover:bg-transparent md:border-0 md:p-0 dark:text-[#e0e0d0] md:dark:hover:text-[#a0c0a0] dark:hover:bg-[#005a34] md:dark:hover:bg-transparent smooth-transition">Аккаунт</a>
+                      </li>
+                  </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Основное содержимое -->
+    <main class="flex-grow py-8 md:py-12" role="main">
+        <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 mobile-padding">
+            <!-- Новости -->
+            <section class="mb-8 md:mb-12" aria-labelledby="news-heading">
+                <h2 id="news-heading" class="text-2xl md:text-3xl font-bold text-[#004225] dark:text-[#e0e0d0] mb-4 md:mb-6">Последние новости</h2>
+                <div class="flex flex-col md:flex-row flex-wrap -m-2 md:-m-4" id="newsList">
+                    <!-- Новости будут подгружаться через JavaScript -->
+                    <p class="text-center text-[#004225] dark:text-[#e0e0d0] py-8 w-full mobile-text-lg">Новости загружаются...</p>
+                </div>
+            </section>
+
+            <!-- История чая -->
+            <section class="mb-8 md:mb-12" aria-labelledby="history-heading">
+                <h2 id="history-heading" class="text-2xl md:text-3xl font-bold text-[#004225] dark:text-[#e0e0d0] mb-4 md:mb-6">История чая: от древних легенд до современности</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                    <article class="bg-[#d0e8d0] dark:bg-[#002612] p-4 md:p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg md:text-xl font-semibold text-[#004225] dark:text-[#e0e0d0] mb-3 md:mb-4">🍃 Древнее происхождение</h3>
+                        <p class="text-[#004225] dark:text-[#e0e0d0] mb-3 md:mb-4 mobile-text-lg">
+                            Согласно китайской мифологии, чай был открыт культурным героем Шэнь-нуном, покровителем земледелия и медицины, примерно в 2737 году до н.э. По легенде, лист чайного дерева случайно упал в кипящую воду, которую император готовил для целебных отваров :cite[6]:cite[7].
+                        </p>
+                        <p class="text-[#004225] dark:text-[#e0e0d0] mobile-text-lg">
+                            Археологические находки подтверждают, что чай употребляли уже во времена династии Западная Хань (207 г. до н. э. — 9 г. н. э.). Самые древние из обнаруженных чайных листьев возрастом около 2100 лет были найдены в мавзолее Хан Ян Лин :cite[6].
+                        </p>
+                    </article>
+                    <article class="bg-[#d0e8d0] dark:bg-[#002612] p-4 md:p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg md:text-xl font-semibold text-[#004225] dark:text-[#e0e0d0] mb-3 md:mb-4">🌍 Распространение по миру</h3>
+                        <p class="text-[#004225] dark:text-[#e0e0d0] mb-3 md:mb-4 mobile-text-lg">
+                            Изначально чай использовался как лекарственное средство, и лишь в V веке н.э. стал повседневным напитком. В эпоху Тан (VII-IX вв.) чай начали продавать тюркским народам, а к VIII веку он попал в Японию, где стал неотъемлемой частью Buddhistских практик и медитаций :cite[3]:cite[6].
+                        </p>
+                        <p class="text-[#004225] dark:text-[#e0e0d0] mobile-text-lg">
+                            В Европу чай попал в XVI веке благодаря португальским и голландским торговцам. Интересно, что в разных языках закрепились разные произношения: "чай" (от северокитайского cha) и "ти" (от южнокитайского te), что отражает разные пути распространения чая — сухопутный и морской :cite[6].
+                        </p>
+                    </article>
+                </div>
+            </section>
+    
+            <!-- Виды чая -->
+            <section class="mb-8 md:mb-12" aria-labelledby="tea-types-heading">
+                <h2 id="tea-types-heading" class="text-2xl md:text-3xl font-bold text-[#004225] dark:text-[#e0e0d0] mb-4 md:mb-6">Многообразие чайного мира</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                    <!-- Зеленый чай -->
+                    <article class="bg-[#d0e8d0] dark:bg-[#002612] p-4 md:p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg md:text-xl font-semibold text-[#004225] dark:text-[#e0e0d0] mb-3 md:mb-4">🍵 Зеленый чай</h3>
+                        <p class="text-[#004225] dark:text-[#e0e0d0] mb-2 md:mb-3 mobile-text-lg">
+                            Получается путем минимальной обработки листьев, что позволяет сохранить максимум полезных веществ. Проходит этап пропаривания или прожаривания для остановки ферментации.
+                        </p>
+                        <p class="text-sm text-[#004225] dark:text-[#e0e0d0] italic mobile-text-lg">
+                            Популярные сорта: Сенча, Лунцзин, Би Ло Чунь, Гёкуро
+                        </p>
+                        <a href="guide.html#green-tea" class="touch-target inline-block mt-2 md:mt-3 text-[#007a4d] hover:underline text-sm mobile-text-lg" aria-label="Узнать больше о зеленом чае">Узнать больше →</a>
+                    </article>
+                    
+                    <!-- Пуэр -->
+                    <article class="bg-[#d0e8d0] dark:bg-[#002612] p-4 md:p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg md:text-xl font-semibold text-[#004225] dark:text-[#e0e0d0] mb-3 md:mb-4">🧱 Пуэр</h3>
+                        <p class="text-[#004225] dark:text-[#e0e0d0] mb-2 md:mb-3 mobile-text-lg">
+                            Уникальный китайский чай из провинции Юньнань, который со временем улучшает свои качества. Делится на шен (сырой, зеленый) и шу (готовый, черный) :cite[5].
+                        </p>
+                        <p class="text-sm text-[#004225] dark:text-[#e0e0d0] italic mobile-text-lg">
+                            Шен пуэр ферментируется естественно, шу пуэр проходит ускоренную ферментацию
+                        </p>
+                        <a href="guide.html#puer-tea" class="touch-target inline-block mt-2 md:mt-3 text-[#007a4d] hover:underline text-sm mobile-text-lg" aria-label="Узнать больше о пуэре">Узнать больше →</a>
+                    </article>
+                    
+                    <!-- Матча -->
+                    <article class="bg-[#d0e8d0] dark:bg-[#002612] p-4 md:p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg md:text-xl font-semibold text-[#004225] dark:text-[#e0e0d0] mb-3 md:mb-4">🍃 Матча</h3>
+                        <p class="text-[#004225] dark:text-[#e0e0d0] mb-2 md:mb-3 mobile-text-lg">
+                            Японский порошковый зеленый чай, используемый в традиционной чайной церемонии. Содержит в 135 раз больше антиоксидантов, чем обычный зеленый чай :cite[2].
+                        </p>
+                        <p class="text-sm text-[#004225] dark:text-[#e0e0d0] italic mobile-text-lg">
+                            Заваривается при температуре не выше 80°C, взбивается бамбуковым венчиком
+                        </p>
+                        <a href="guide.html#matcha-tea" class="touch-target inline-block mt-2 md:mt-3 text-[#007a4d] hover:underline text-sm mobile-text-lg" aria-label="Узнать больше о матче">Узнать больше →</a>
+                    </article>
+                    
+                    <!-- Улун -->
+                    <article class="bg-[#d0e8d0] dark:bg-[#002612] p-4 md:p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg md:text-xl font-semibold text-[#004225] dark:text-[#e0e0d0] mb-3 md:mb-4">🌿 Улун</h3>
+                        <p class="text-[#004225] dark:text-[#e0e0d0] mb-2 md:mb-3 mobile-text-lg">
+                            Полуферментированный чай, сочетающий свойства зеленого и черного чая. Проходит сложный процесс обработки со скручиванием и частичной ферментацией.
+                        </p>
+                        <p class="text-sm text-[#004225] dark:text-[#e0e0d0] italic mobile-text-lg">
+                            Знаменитые улуны: Те Гуань Инь, Да Хун Пао, Фэн Хуан Дань Цун
+                        </p>
+                        <a href="guide.html#oolong-tea" class="touch-target inline-block mt-2 md:mt-3 text-[#007a4d] hover:underline text-sm mobile-text-lg" aria-label="Узнать больше об улуне">Узнать больше →</a>
+                    </article>
+                </div>
+                
+                <!-- Дополнительная информация о чаях -->
+                <div class="mt-6 md:mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                    <div class="bg-[#c0e0c0] dark:bg-[#003828] p-4 md:p-6 rounded-lg">
+                        <h4 class="text-base md:text-lg font-semibold text-[#004225] dark:text-[#e0e0d0] mb-2 md:mb-3">📊 Классификация чаев по степени ферментации:</h4>
+                        <ul class="list-disc list-inside text-[#004225] dark:text-[#e0e0d0] space-y-1 md:space-y-2 mobile-text-lg">
+                            <li><span class="font-medium">Неферментированные</span> (белые, зеленые) — до 5-10%</li>
+                            <li><span class="font-medium">Полуферментированные</span> (улуны) — 20-70%</li>
+                            <li><span class="font-medium">Ферментированные</span> (черные/красные) — 80-85%</li>
+                            <li><span class="font-medium">Постферментированные</span> (пуэры) — 100%</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-[#c0e0c0] dark:bg-[#003828] p-4 md:p-6 rounded-lg">
+                        <h4 class="text-base md:text-lg font-semibold text-[#004225] dark:text-[#e0e0d0] mb-2 md:mb-3">🌱 Интересные факты:</h4>
+                        <ul class="list-disc list-inside text-[#004225] dark:text-[#e0e0d0] space-y-1 md:space-y-2 mobile-text-lg">
+                            <li>Все виды чая производятся из листьев одного растения — Camellia sinensis</li>
+                            <li>В Китае существует более 2000 сортов чая :cite[1]</li>
+                            <li>Чай — второй по потреблению напиток в мире после воды</li>
+                            <li>В Японию чай попал в XII веке и стал частью дзен-буддизма :cite[3]</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Подвал -->
+    <footer class="bg-[#d0e8d0] border-gray-200 dark:bg-[#002612] dark:border-gray-700 mt-auto" role="contentinfo">
+        <div class="w-full max-w-screen-xl mx-auto p-4 md:py-8">
+            <div class="sm:flex sm:items-center sm:justify-between">
+                <a href="index.html" class="flex items-center mb-4 sm:mb-0 space-x-3 rtl:space-x-reverse" aria-label="На главную страницу">
+                    <img class="logot-html" src="https://i.ibb.co/pBkSCrFV/tea-w.png" alt="Логотип Чайный путь" width="48" height="48" loading="lazy">
+                    <span class="self-center text-xl md:text-2xl font-semibold whitespace-nowrap dark:text-[#e0e0d0] text-[#004225] font-serif">Чайный путь</span>
+                </a>
+                <ul class="flex flex-wrap items-center mb-6 text-sm font-medium text-[#004225] sm:mb-0 dark:text-[#e0e0d0]">
+                    <li>
+                        <a href="#" class="touch-target hover:underline me-4 md:me-6 py-1 mobile-text-lg">Политика конфиденциальности</a>
+                    </li>
+                    <li>
+                        <a href="#" class="touch-target hover:underline me-4 md:me-6 py-1 mobile-text-lg">Условия использования</a>
+                    </li>
+                    <li>
+                        <a href="#" class="touch-target hover:underline py-1 mobile-text-lg">Контакты</a>
+                    </li>
+                </ul>
+            </div>
+            <hr class="my-4 md:my-6 border-gray-300 sm:mx-auto dark:border-gray-700 lg:my-8">
+            <span class="block text-sm text-[#004225] sm:text-center dark:text-[#e0e0d0] mobile-text-lg">© 2025 <a href="index.html" class="hover:underline">Чайный путь</a>. Все права защищены.</span>
+        </div>
+    </footer>
+
+    <!-- Оптимизированная загрузка скриптов -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.js"></script>
+
+    <!-- Скрипты для динамической загрузки контента -->
+    <script defer>
+        // Заглушка для загрузки новостей - будет заменена на запрос к Prisma
+        document.addEventListener('DOMContentLoaded', () => {
+            // Имитация задержки загрузки
+            setTimeout(() => {
+                const newsList = document.getElementById('newsList');
+                newsList.innerHTML = `
+                    <div class="p-2 md:p-4 w-full md:w-1/3">
+                        <div class="h-full border-2 border-gray-200 border-opacity-60 rounded-lg overflow-hidden bg-white dark:bg-gray-800">
+                            <img class="lg:h-48 md:h-36 w-full object-cover object-center" 
+                                 src="C:\\Учеба\\Веб\\Чайная\\Открытиеновойчайной.jpg" 
+                                 alt="Открытие новой чайной 'Бамбуковая роща' в центре города"
+                                 loading="lazy"
+                                 width="600"
+                                 height="400">
+                            <div class="p-4 md:p-6">
+                                <h2 class="text-lg md:text-xl font-medium mb-2 md:mb-3 text-[#004225] dark:text-[#e0e0d0]">Открытие новой чайной</h2>
+                                <p class="text-xs text-gray-500 mb-2 md:mb-3">20.01.2025</p>
+                                <p class="leading-relaxed mb-3 text-gray-700 dark:text-gray-300 mobile-text-lg">В центре города открылась новая уютная чайная "Бамбуковая роща". Ждем всех ценителей!</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-2 md:p-4 w-full md:w-1/3">
+                        <div class="h-full border-2 border-gray-200 border-opacity-60 rounded-lg overflow-hidden bg-white dark:bg-gray-800">
+                            <img class="lg:h-48 md:h-36 w-full object-cover object-center" 
+                                 src="C:\\Учеба\\Веб\\Чайная\\Чайныйфестиваль2025.jpg" 
+                                 alt="Анонс чайного фестиваля 2025 с дегустациями и мастер-классами"
+                                 loading="lazy"
+                                 width="600"
+                                 height="400">
+                            <div class="p-4 md:p-6">
+                                <h2 class="text-lg md:text-xl font-medium mb-2 md:mb-3 text-[#004225] dark:text-[#e0e0d0]">Чайный фестиваль 2025</h2>
+                                <p class="text-xs text-gray-500 mb-2 md:mb-3">15.01.2025</p>
+                                <p class="leading-relaxed mb-3 text-gray-700 dark:text-gray-300 mobile-text-lg">Приглашаем на ежегодный чайный фестиваль. Дегустации, мастер-классы и многое другое.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-2 md:p-4 w-full md:w-1/3">
+                        <div class="h-full border-2 border-gray-200 border-opacity-60 rounded-lg overflow-hidden bg-white dark:bg-gray-800">
+                            <img class="lg:h-48 md:h-36 w-full object-cover object-center" 
+                                 src="C:\\Учеба\\Веб\\Чайная\\Новыйсборурожая.jpg" 
+                                 alt="Новый урожай зеленого чая из провинции Юньнань"
+                                 loading="lazy"
+                                 width="600"
+                                 height="400">
+                            <div class="p-4 md:p-6">
+                                <h2 class="text-lg md:text-xl font-medium mb-2 md:mb-3 text-[#004225] dark:text-[#e0e0d0]">Новый сбор урожая</h2>
+                                <p class="text-xs text-gray-500 mb-2 md:mb-3">10.01.2025</p>
+                                <p class="leading-relaxed mb-3 text-gray-700 dark:text-gray-300 mobile-text-lg">Поступил в продажу свежий урожай зеленого чая из провинции Юньнань.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
